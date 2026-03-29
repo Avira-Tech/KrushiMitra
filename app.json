@@ -1,0 +1,134 @@
+{
+  "expo": {
+    "name": "KrushiMitra - Smart Farming & Mandi Bhav",
+    "slug": "krushimitra",
+    "description": "KrushiMitra is a comprehensive smart agriculture platform providing real-time mandi prices, direct agri-trading, and advanced analytics for Indian farmers and buyers.",
+    "scheme": "krushimitra",
+    "version": "1.0.1",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "icon": "./assets/krushimitra_logo.png",
+    "splash": {
+      "image": "./assets/krushimitra_logo.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#ffffff"
+    },
+    "assetBundlePatterns": [
+      "assets/**/*"
+    ],
+    "jsEngine": "hermes",
+    "ios": {
+      "supportsTablet": true,
+      "icon": "./assets/krushimitra_logo.png",
+      "splash": {
+        "image": "./assets/krushimitra_logo.png",
+        "resizeMode": "contain",
+        "backgroundColor": "#ffffff"
+      },
+      "bundleIdentifier": "com.krushimitra",
+      "config": {
+        "googleMapsApiKey": "AIzaSyDMGnwinZl--qdcBAf2axXV_KyRdJUR_zk"
+      },
+      "infoPlist": {
+        "NSCameraUsageDescription": "KrushiMitra needs camera access to let you take photos of your crops for listings and for video consultations with experts.",
+        "NSMicrophoneUsageDescription": "KrushiMitra needs microphone access for voice notes and video calls with buyers and agri-experts.",
+        "NSLocationWhenInUseUsageDescription": "KrushiMitra uses your location to provide accurate local Mandi prices and show nearby crop listings in your area."
+      }
+    },
+    "android": {
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/krushimitra_logo.png",
+        "backgroundColor": "#ffffff"
+      },
+      "package": "com.krushimitra",
+      "config": {
+        "googleMaps": {
+          "apiKey": "AIzaSyDMGnwinZl--qdcBAf2axXV_KyRdJUR_zk"
+        }
+      },
+      "icon": "./assets/krushimitra_logo.png",
+      "splash": {
+        "image": "./assets/krushimitra_logo.png",
+        "resizeMode": "contain",
+        "backgroundColor": "#ffffff"
+      },
+      "permissions": [
+        "CAMERA",
+        "RECORD_AUDIO",
+        "MODIFY_AUDIO_SETTINGS",
+        "ACCESS_FINE_LOCATION",
+        "ACCESS_COARSE_LOCATION",
+        "ACCESS_BACKGROUND_LOCATION",
+        "FOREGROUND_SERVICE",
+        "FOREGROUND_SERVICE_LOCATION",
+        "POST_NOTIFICATIONS"
+      ],
+      "intentFilters": [
+        {
+          "action": "VIEW",
+          "data": [
+            {
+              "scheme": "krushimitra"
+            },
+            {
+              "scheme": "https",
+              "host": "krushimitra.com"
+            }
+          ],
+          "category": [
+            "BROWSABLE",
+            "DEFAULT"
+          ]
+        }
+      ],
+      "softwareKeyboardLayoutMode": "resize",
+      "googleServicesFile": "./google-services.json",
+      "allowBackup": false
+    },
+    "plugins": [
+      [
+        "expo-location",
+        {
+          "locationAlwaysAndWhenInUsePermission": "KrushiMitra uses your location to provide accurate local Mandi prices and live tracking for logistics partners.",
+          "isAndroidBackgroundLocationEnabled": true
+        }
+      ],
+      [
+        "expo-build-properties",
+        {
+          "android": {
+            "enableProguardInReleaseBuilds": true,
+            "enableShrinkResourcesInReleaseBuilds": true,
+            "useNextNotificationsApi": true,
+            "extraProguardRules": "-dontwarn com.stripe.**\n-dontwarn expo.modules.core.interfaces.services.KeepAwakeManager\n-keep class com.stripe.** { *; }"
+          }
+        }
+      ],
+      "expo-font",
+      "expo-image",
+      "expo-secure-store",
+      "expo-web-browser",
+      [
+        "@stripe/stripe-react-native",
+        {
+          "merchantIdentifier": "merchant.com.krushimitra",
+          "enableGooglePay": true
+        }
+      ],
+      "expo-sharing",
+      [
+        "expo-notifications",
+        {
+          "icon": "./assets/krushimitra_logo.png",
+          "color": "#2E7D32"
+        }
+      ]
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "5fd09a12-a78f-4f13-a0cc-1acfc2819471"
+      }
+    },
+    "owner": "krushi_mitra"
+  }
+}

@@ -1,0 +1,22 @@
+# Backend (not needed for mobile APK)
+backend/
+
+# Node
+node_modules/
+
+# Expo local
+.expo/
+
+# Logs
+logs/
+
+# Git
+.git/
+
+# Temp
+.DS_Store
+Thumbs.db
+
+# Native folders
+android/
+ios/

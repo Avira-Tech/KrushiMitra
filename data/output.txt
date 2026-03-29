@@ -1,0 +1,180 @@
+--- Slide 1 ---
+Startup Name
+One line description of what you are trying to do
+[Co-founder 1 Name]   ·   [Co-founder 2 Name]   ·   [Co-founder 3 Name]
+Incubated at / College E-Cell (if applicable)
+Fill in as much information as you have and leave any slides blank where the information is not available.
+--- Slide 2 ---
+VANDE BHARATAM
+The Team
+Co-Founder 1
+[Role, e.g. CEO & Co-founder]
+Short bio in 2-3 bullet points
+Co-Founder 2
+[Role, e.g. CTO & Co-founder]
+Short bio in 2-3  bullet points
+Advisors & Mentors
+Who's guiding you, and the value they bring.
+--- Slide 3 ---
+The Problem
+1
+State the core problem in one sharp sentence.
+2
+Who suffers from it – and how do they cope today?
+3
+Why it matters: the cost of leaving it unsolved.
+KEY STAT
+“[X]% of [target users] experience this problem.”
+Data source (primary or secondary)
+VANDE BHARATAM
+--- Slide 4 ---
+The Solution
+[Product / Service Name]
+Write 2–3 sentences on what your product does and how it works. Focus on the USER – what can they now do that they couldn't before?
+Benefit 1 – what the user gains
+Benefit 2 – another gain
+Benefit 3 – one more
+CURRENT STAGE:  
+Ideation / Product Ready / Prototype / Revenue Stage / Other
+Paste a screenshot, mockup
+or product photo here
+VANDE BHARATAM
+--- Slide 5 ---
+Product / Service – How It Works
+HOW IT WORKS
+1
+Step 1  
+What the user does first.
+2
+Step 2  
+What happens next.
+3
+Step 3  
+The outcome they walk away with.
+Add a demo (image/video)
+ 
+or a short flow diagram
+showing
+ 
+how it works
+VANDE BHARATAM
+--- Slide 6 ---
+Market Opportunity
+TAM    
+[ ₹ ___ ]
+Total market for this solution
+SAM    
+[ ₹ ___ ]
+The slice you can realistically reach
+SOM    
+[ ₹ ___ ]
+What you'll capture in 3–5 years
+Show how you sized the market — state your assumptions and methodology.
+Why now?
+The trend, shift, or tailwind that makes this the right moment to build.
+Your early adopters?
+The specific first segment you'll win before expanding outward.
+VANDE BHARATAM
+--- Slide 7 ---
+Business Model
+Who pays?
+Describe the customer. e.g. 'College students 18–24' or 'Corporate HR managers'.
+How they pay?
+Subscription ₹X/mo, one-time purchase, freemium, commission %, etc.
+Revenue per customer?
+How much one customer spends? 
+e.g. '₹499/month' or '₹2,000/year'.
+Unit economics
+Cost to acquire a customer (CAC) vs. value they bring (LTV), and your gross margin.
+Revenue streams
+Your primary stream today – and the streams you'll add as you grow.
+VANDE BHARATAM
+--- Slide 8 ---
+Roadmap & Milestones
+1
+TODAY
+Where you are today
+Your honest current stage – idea, prototype, beta, live, or earning revenue.
+2
++12 MONTHS
+Next milestone
+The next big goal from where you are now – product, customers, or revenue.
+3
++2 YEARS
+Scaling milestone
+What 'working at scale' looks like for you, on the metric that matters most.
+4
++5 YEARS
+Expansion milestone
+Where you push next – a new segment, geography, or product line.
+Phrase each milestone relative to where you are today
+VANDE BHARATAM
+--- Slide 9 ---
+Key Risks & Mitigation
+RISK 1
+Your single biggest risk — market, execution, team, or competitive.
+HOW WE'LL TACKLE IT
+The concrete step you're already taking to reduce it.
+RISK 2
+A key assumption or dependency that has to hold true.
+HOW WE'LL TACKLE IT
+How you'll de-risk it — or your plan B if it doesn't.
+RISK 3
+A regulatory, financial, or operational risk you foresee.
+HOW WE'LL TACKLE IT
+How you'll monitor it and respond early.
+VANDE BHARATAM
+--- Slide 10 ---
+Competition & Your Advantage
+Feature / Advantage
+[Your Startup]
+[Competitor A]
+[Competitor B]
+[Status Quo]
+Capability 1
+Capability 2
+Capability 3
+Capability 4
+YOUR ADVANTAGE   
+What's hard to copy, and why incumbents can't easily follow – community, proprietary data, founder expertise, or an exclusive partnership.
+VANDE BHARATAM
+--- Slide 11 ---
+Financials & The Ask
+WE WANT TO RAISE
+₹[Amount]
+USE OF FUNDS
+[X]%  →  Product / Tech
+[X]%  →  Marketing / GTM
+[X]%  →  Team / Salaries
+[X]%  →  Operations
+3-YEAR SNAPSHOT
+Year 1
+[ ₹ ]
+Year 2
+[ ₹ ]
+Year 3
+[ ₹ ]
+Revenue or core-metric trajectory — keep it high-level. Detailed model → Annexure.
+What non-monetary support would you like from Vande Bharatam?
+Be specific: mentorship, connects, etc. – and the milestone the support unlocks.
+VANDE BHARATAM
+--- Slide 12 ---
+ANY ADDITIONAL INFORMATION YOU WOULD LIKE US TO KNOW
+Annexure 1
+Your content here
+VANDE BHARATAM
+--- Slide 13 ---
+ANY ADDITIONAL INFORMATION YOU WOULD LIKE US TO KNOW
+Annexure 2
+Your content here
+VANDE BHARATAM
+--- Slide 14 ---
+ANY ADDITIONAL INFORMATION YOU WOULD LIKE US TO KNOW
+Annexure 3
+Your content here
+VANDE BHARATAM
+--- Slide 15 ---
+ANY ADDITIONAL INFORMATION YOU WOULD LIKE US TO KNOW
+Annexure 4
+Your content here
+VANDE BHARATAM

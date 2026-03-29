@@ -1,0 +1,40 @@
+# Expo
+.expo/
+.expo-shared/
+
+# Node
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Env
+.env
+.env.*
+.env.local
+.env.development
+.env.production
+.env.example
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+logs/
+*.log
+
+# Python / Temp
+venv/
+__pycache__/
+scratch/
+
+# Native folders
+android/
+ios/
