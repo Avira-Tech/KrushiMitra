@@ -27,12 +27,13 @@ const InputField = ({
   onChangeText,
   keyboardType = 'default',
   icon,
-  colors,
+  colors = Colors,
+  secureTextEntry = false,
 }: any) => (
   <View style={styles.fieldContainer}>
     <Text style={styles.fieldLabel}>{label}</Text>
     <View style={styles.inputWrapper}>
-      <Ionicons name={icon} size={18} color={Colors.textLight} style={styles.inputIcon} />
+      {icon && <Ionicons name={icon} size={18} color={colors.textLight} style={styles.inputIcon} />}
       <TextInput
         style={styles.textInput}
         placeholder={placeholder}
@@ -40,6 +41,7 @@ const InputField = ({
         value={value}
         onChangeText={onChangeText}
         keyboardType={keyboardType}
+        secureTextEntry={secureTextEntry}
         selectionColor={Colors.primary}
       />
     </View>
@@ -63,7 +65,9 @@ export default function RegisterScreen({ navigation, route }: any) {
     gstNumber: '',
     businessAddress: '',
     otp: '',
+    password: '',
   });
+  const [preferredLoginMethod, setPreferredLoginMethod] = useState<'otp' | 'password'>('otp');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
 
@@ -158,10 +162,12 @@ export default function RegisterScreen({ navigation, route }: any) {
         Alert.alert('Verify Phone', 'Please verify your mobile number to continue.');
         return;
       }
-      // Email is optional in Step 1, but if entered, should it be verified?
-      // The user asked for "when add a email then same process", so if email exists, verify it.
-      if (form.email && !isEmailVerified) {
-        Alert.alert('Verify Email', 'Please verify your email address to continue.');
+      if (!form.email.includes('@') || !isEmailVerified) {
+        Alert.alert('Verify Email', 'Both Phone and Email OTP verification are required.');
+        return;
+      }
+      if (preferredLoginMethod === 'password' && form.password.length < 8) {
+        Alert.alert('Password Required', 'Please enter a password of at least 8 characters.');
         return;
       }
       setStep(2);
@@ -377,12 +383,14 @@ export default function RegisterScreen({ navigation, route }: any) {
         otp: form.otp, // backend uses this to verify
         name: form.name.trim(),
         role: role,
+        preferredLoginMethod,
+        password: form.password || undefined,
         farmerId: role === 'farmer' ? form.farmerId : undefined,
         aadhaarNumber: role === 'farmer' ? form.govtId : undefined,
         companyName: role === 'buyer' ? form.companyName : undefined,
         gstNumber: role === 'buyer' ? form.gstNumber : undefined,
         businessAddress: role === 'buyer' ? form.businessAddress : undefined,
-        email: form.email || undefined,
+        email: form.email,
       });
 
       if (registerResult.success) {
@@ -625,6 +633,54 @@ export default function RegisterScreen({ navigation, route }: any) {
                 >
                   <Ionicons name="close" size={20} color={Colors.textLight} />
                 </TouchableOpacity>
+              </View>
+            )}
+
+            <View style={{ marginTop: 14 }}>
+              <Text style={styles.fieldLabel}>Preferred Login Method (Every Time)</Text>
+              <View style={{ flexDirection: 'row', gap: 10, marginTop: 6 }}>
+                {(['otp', 'password'] as const).map((method) => {
+                  const active = preferredLoginMethod === method;
+                  return (
+                    <TouchableOpacity
+                      key={method}
+                      onPress={() => setPreferredLoginMethod(method)}
+                      style={{
+                        flex: 1,
+                        minHeight: 44,
+                        borderRadius: 12,
+                        borderWidth: 1.5,
+                        borderColor: active ? colors.primary : colors.border,
+                        backgroundColor: active ? colors.surfaceVariant : colors.surface,
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                      }}
+                    >
+                      <Text
+                        style={{
+                          fontWeight: '700',
+                          color: active ? colors.primary : colors.textSecondary,
+                        }}
+                      >
+                        {method === 'otp' ? '📱 OTP Only' : '🔐 Password Only'}
+                      </Text>
+                    </TouchableOpacity>
+                  );
+                })}
+              </View>
+            </View>
+
+            {preferredLoginMethod === 'password' && (
+              <View style={{ marginTop: 12 }}>
+                <InputField
+                  label="Create Password (min 8 chars)"
+                  placeholder="Enter a strong password"
+                  icon="lock-closed"
+                  colors={colors}
+                  value={form.password}
+                  onChangeText={(v: string) => updateForm('password', v)}
+                  secureTextEntry
+                />
               </View>
             )}
           </View>

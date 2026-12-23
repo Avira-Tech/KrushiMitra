@@ -140,11 +140,32 @@ app.use(
 // Stripe signs the raw request body. Razorpay also benefits from raw body parsing.
 const API_PREFIX = '/api/v1';
 const { handleWebhook } = require('./src/controllers/paymentController');
+const { createFastAckWebhookHandler } = require('./src/controllers/webhookInboxController');
+const stripeClient = require('./src/config/stripe');
 
 app.post(
   `${API_PREFIX}/payments/webhook`,
   express.raw({ type: 'application/json' }),
   handleWebhook,
+);
+
+app.post(
+  `${API_PREFIX}/payments/webhook/stripe`,
+  express.raw({ type: 'application/json' }),
+  createFastAckWebhookHandler({
+    provider: 'stripe',
+    stripeClient,
+    webhookSecret: process.env.STRIPE_WEBHOOK_SECRET,
+  }),
+);
+
+app.post(
+  `${API_PREFIX}/payments/webhook/razorpay`,
+  express.raw({ type: 'application/json' }),
+  createFastAckWebhookHandler({
+    provider: 'razorpay',
+    webhookSecret: process.env.RAZORPAY_WEBHOOK_SECRET,
+  }),
 );
 
 // ─── Body parsing (all other routes) ─────────────────────────────────────────

@@ -4,9 +4,11 @@ import NetInfo from '@react-native-community/netinfo';
 import { Alert } from 'react-native';
 
 const QUEUE_KEY = 'offline_sync_queue';
+const MAX_QUEUE_AGE_MS = 24 * 60 * 60 * 1000; // 24 hours
 
 export interface SyncRequest {
   id: string;
+  idempotencyKey: string;
   url: string;
   method: string;
   data?: any;
@@ -28,16 +30,25 @@ export const getQueue = async (): Promise<SyncRequest[]> => {
 let isQueueLocked = false;
 const wait = (ms: number) => new Promise((res) => setTimeout(res, ms));
 
-export const addToSyncQueue = async (request: Omit<SyncRequest, 'id' | 'createdAt'>) => {
+export const addToSyncQueue = async (
+  request: Omit<SyncRequest, 'id' | 'idempotencyKey' | 'createdAt'> & { idempotencyKey?: string },
+) => {
   // Simple Async Mutex to prevent race conditions in AsyncStorage
   while (isQueueLocked) await wait(50);
   isQueueLocked = true;
 
   try {
     const queue = await getQueue();
+    const idempotencyKey =
+      request.idempotencyKey || `km-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
     const newRequest: SyncRequest = {
       ...request,
       id: Date.now().toString() + Math.random().toString(36).substring(7),
+      idempotencyKey,
+      headers: {
+        ...request.headers,
+        'X-Idempotency-Key': idempotencyKey,
+      },
       createdAt: Date.now(),
     };
     await AsyncStorage.setItem(QUEUE_KEY, JSON.stringify([...queue, newRequest]));
@@ -74,7 +85,13 @@ export const processSyncQueue = async () => {
   console.log(`[OfflineQueue] Connection restored. Processing ${queue.length} pending requests.`);
 
   let successCount = 0;
+  const now = Date.now();
   for (const request of queue) {
+    // Expire stale drafts older than 24h to prevent conflicting late mutations
+    if (now - request.createdAt > MAX_QUEUE_AGE_MS) {
+      await removeFromQueue(request.id);
+      continue;
+    }
     try {
       await client.request({
         url: request.url,

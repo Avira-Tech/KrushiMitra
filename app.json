@@ -27,7 +27,7 @@
       },
       "bundleIdentifier": "com.krushimitra",
       "config": {
-        "googleMapsApiKey": "AIzaSyDMGnwinZl--qdcBAf2axXV_KyRdJUR_zk"
+        "googleMapsApiKey": "${EXPO_PUBLIC_GOOGLE_MAPS_API_KEY}"
       },
       "infoPlist": {
         "NSCameraUsageDescription": "KrushiMitra needs camera access to let you take photos of your crops for listings and for video consultations with experts.",
@@ -43,7 +43,7 @@
       "package": "com.krushimitra",
       "config": {
         "googleMaps": {
-          "apiKey": "AIzaSyDMGnwinZl--qdcBAf2axXV_KyRdJUR_zk"
+          "apiKey": "${EXPO_PUBLIC_GOOGLE_MAPS_API_KEY}"
         }
       },
       "icon": "./assets/krushimitra_logo.png",
@@ -122,7 +122,8 @@
           "icon": "./assets/krushimitra_logo.png",
           "color": "#2E7D32"
         }
-      ]
+      ],
+      "expo-status-bar"
     ],
     "extra": {
       "eas": {

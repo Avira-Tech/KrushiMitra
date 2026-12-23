@@ -38,3 +38,7 @@ scratch/
 # Native folders
 android/
 ios/
+
+# Firebase / Google credentials (keep local, never commit)
+google-services.json
+GoogleService-Info.plist

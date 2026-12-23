@@ -8,6 +8,8 @@ import NetInfo from '@react-native-community/netinfo';
 import { Colors, Shadows } from '../constants/theme';
 import { useApp } from '../store/AppContext';
 import { processSyncQueue } from '../services/OfflineQueue';
+import { useResponsive } from '../hooks/useResponsive';
+import { AdaptiveRoleShell } from '../components/navigation/AdaptiveRoleShell';
 
 // Auth screens
 import WelcomeScreen from '../screens/auth/WelcomeScreen';
@@ -89,14 +91,16 @@ const Stack = createNativeStackNavigator();
 const Tab = createBottomTabNavigator();
 
 // Common Tab Screen Options to keep code DRY
-const getTabOptions = (activeColor: string, colors: any) => ({
+const getTabOptions = (activeColor: string, colors: any, isTablet: boolean = false) => ({
   headerShown: false,
   tabBarHideOnKeyboard: true,
-  tabBarStyle: [
-    styles.tabBar,
-    { backgroundColor: colors.surface, borderTopColor: colors.border },
-    Platform.OS === 'android' ? { elevation: 8 } : { height: 90, paddingBottom: 30 },
-  ],
+  tabBarStyle: isTablet
+    ? { display: 'none' }
+    : [
+        styles.tabBar,
+        { backgroundColor: colors.surface, borderTopColor: colors.border },
+        Platform.OS === 'android' ? { elevation: 8 } : { height: 90, paddingBottom: 30 },
+      ],
   tabBarActiveTintColor: activeColor,
   tabBarInactiveTintColor: colors.textLight,
   tabBarLabelStyle: { fontSize: 10, fontWeight: '600', marginBottom: 4 },
@@ -105,8 +109,10 @@ const getTabOptions = (activeColor: string, colors: any) => ({
 function LogisticsTabs() {
   const { getColors } = useApp();
   const colors = getColors();
+  const { isTablet } = useResponsive();
   return (
-    <Tab.Navigator id="logisticsTabs" screenOptions={getTabOptions(colors.primary, colors) as any}>
+    <AdaptiveRoleShell activeRoute="Dashboard">
+      <Tab.Navigator id="logisticsTabs" screenOptions={getTabOptions(colors.primary, colors, isTablet) as any}>
       <Tab.Screen
         name="Dashboard"
         component={LogisticsDashboard}
@@ -144,16 +150,19 @@ function LogisticsTabs() {
         }}
       />
     </Tab.Navigator>
+    </AdaptiveRoleShell>
   );
 }
 
 function FarmerTabs() {
   const { state, getColors } = useApp();
   const colors = getColors();
+  const { isTablet } = useResponsive();
   const pendingOffers = (state.offers || []).filter((o) => o.status === 'pending').length;
 
   return (
-    <Tab.Navigator id="farmerTabs" screenOptions={getTabOptions(colors.primary, colors) as any}>
+    <AdaptiveRoleShell activeRoute="Dashboard">
+      <Tab.Navigator id="farmerTabs" screenOptions={getTabOptions(colors.primary, colors, isTablet) as any}>
       <Tab.Screen
         name="Dashboard"
         component={FarmerDashboard}
@@ -221,15 +230,18 @@ function FarmerTabs() {
         }}
       />
     </Tab.Navigator>
+    </AdaptiveRoleShell>
   );
 }
 
 function BuyerTabs() {
   const { state, getColors } = useApp();
   const colors = getColors();
+  const { isTablet } = useResponsive();
 
   return (
-    <Tab.Navigator id="buyerTabs" screenOptions={getTabOptions(colors.primary, colors) as any}>
+    <AdaptiveRoleShell activeRoute="Dashboard">
+      <Tab.Navigator id="buyerTabs" screenOptions={getTabOptions(colors.primary, colors, isTablet) as any}>
       <Tab.Screen
         name="Dashboard"
         component={BuyerDashboard}
@@ -284,14 +296,17 @@ function BuyerTabs() {
         }}
       />
     </Tab.Navigator>
+    </AdaptiveRoleShell>
   );
 }
 
 function AdminTabs() {
   const { state, getColors } = useApp();
   const colors = getColors();
+  const { isTablet } = useResponsive();
   return (
-    <Tab.Navigator id="adminTabs" screenOptions={getTabOptions(Colors.adminPurple, colors) as any}>
+    <AdaptiveRoleShell activeRoute="AdminDashboard">
+      <Tab.Navigator id="adminTabs" screenOptions={getTabOptions(Colors.adminPurple, colors, isTablet) as any}>
       <Tab.Screen
         name="AdminDashboard"
         component={AdminDashboard}
@@ -346,6 +361,7 @@ function AdminTabs() {
         }}
       />
     </Tab.Navigator>
+    </AdaptiveRoleShell>
   );
 }
 

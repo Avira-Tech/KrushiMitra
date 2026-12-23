@@ -25,6 +25,8 @@ import { StripeProvider } from '@stripe/stripe-react-native';
 import { AppProvider, useApp } from './store/AppContext';
 import AppNavigator from './navigation/AppNavigator';
 import { SecuritySetupModal } from './components/shared/SecuritySetupModal';
+import { ErrorBoundary } from './components/shared/ErrorBoundary';
+import { ensureCleanInstallState } from './services/reinstallHygiene';
 import { Colors, FontSize, Spacing, Shadows } from '../src/constants/theme';
 import * as Linking from 'expo-linking';
 import {
@@ -363,6 +365,10 @@ export default function App() {
   });
   const [splashDone, setSplashDone] = useState(false);
 
+  useEffect(() => {
+    ensureCleanInstallState();
+  }, []);
+
   if (!fontsLoaded) {
     return (
       <View style={[styles.splash, { backgroundColor: Colors.primaryDark }]}>
@@ -381,7 +387,9 @@ export default function App() {
         <QueryClientProvider client={queryClient}>
           <AuthProvider>
             <AppProvider>
-              <MainContent />
+              <ErrorBoundary>
+                <MainContent />
+              </ErrorBoundary>
             </AppProvider>
           </AuthProvider>
         </QueryClientProvider>

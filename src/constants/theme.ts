@@ -1,60 +1,101 @@
+import { TextStyle } from 'react-native';
 import { rf, rp, rs } from '../utils/responsive';
 
+export const Breakpoints = {
+  mobileMax: 599,
+  tabletPortraitMin: 600,
+  tabletLandscapeMin: 900,
+} as const;
+
+export const TouchTarget = {
+  minSize: 48,
+} as const;
+
 export const Colors = {
-  primary: '#1B5E20',
-  primaryLight: '#388E3C',
+  // Primary: Deep Emerald Green
+  primary: '#166534',
+  primaryLight: '#15803D',
   primaryDark: '#0D3B10',
-  secondary: '#F57C00',
-  secondaryLight: '#FF9800',
-  accent: '#0097A7',
-  background: '#F4F7F4',
+
+  // Secondary / Accent: Harvest Amber
+  secondary: '#D97706',
+  secondaryLight: '#F59E0B',
+  accent: '#D97706',
+
+  // Surfaces & Backgrounds
+  background: '#F8FAF9',
   surface: '#FFFFFF',
-  surfaceVariant: '#EBF4EB',
-  text: '#112211',
-  textSecondary: '#526652',
-  textLight: '#738A73',
-  border: '#DCE8DC',
-  error: '#D32F2F',
-  errorLight: '#FFEBEE',
-  success: '#2E7D32',
-  successLight: '#E8F5E9',
-  warning: '#F57F17',
-  warningLight: '#FFF8E1',
-  info: '#0288D1',
-  infoLight: '#E1F5FE',
+  surfaceVariant: '#ECFDF5',
+
+  // Typography
+  text: '#0F1F14',
+  textSecondary: '#47554B',
+  textLight: '#6B7C70',
+  border: '#DCE6DF',
+
+  // Semantic
+  error: '#DC2626',
+  errorLight: '#FEF2F2',
+  success: '#16A34A',
+  successLight: '#ECFDF5',
+  warning: '#CA8A04',
+  warningLight: '#FEFCE8',
+  info: '#2563EB',
+  infoLight: '#EFF6FF',
+
+  // Base
   white: '#FFFFFF',
   black: '#000000',
-  overlay: 'rgba(0,0,0,0.5)',
-  cardShadow: 'rgba(27,94,32,0.08)',
-  farmerGreen: '#1B5E20',
-  farmerLight: '#F1F8E9',
+  overlay: 'rgba(15, 23, 18, 0.55)',
+  cardShadow: 'rgba(22, 101, 52, 0.08)',
+
+  // Role Accents
+  farmerGreen: '#166534',
+  farmerLight: '#ECFDF5',
   farmerDark: '#0D3B10',
-  buyerBlue: '#1565C0',
-  buyerLight: '#E3F2FD',
-  buyerDark: '#0D47A1',
-  adminPurple: '#6A1B9A',
-  adminLight: '#F3E5F5',
-  adminDark: '#4A148C',
-  logisticsOrange: '#E65100',
-  logisticsLight: '#FFF3E0',
-  logisticsDark: '#BF360C',
-  gold: '#FFD700',
+  buyerBlue: '#2563EB',
+  buyerLight: '#EFF6FF',
+  buyerDark: '#1E40AF',
+  adminPurple: '#6D28D9',
+  adminLight: '#F5F3FF',
+  adminDark: '#4C1D95',
+  logisticsOrange: '#D97706',
+  logisticsLight: '#FFFBEB',
+  logisticsDark: '#92400E',
+
+  gold: '#F59E0B',
   gradientStart: '#0D3B10',
-  gradientEnd: '#2E7D32',
+  gradientEnd: '#15803D',
   isDark: false,
 };
 
 export const DarkColors = {
   ...Colors,
-  background: '#0F170F',
-  surface: '#182418',
-  surfaceVariant: '#223322',
-  text: '#F2F7F2',
-  textSecondary: '#9EAF9E',
-  textLight: '#728572',
-  border: '#2A3C2A',
-  cardShadow: 'rgba(0,0,0,0.5)',
+  primary: '#22C55E',
+  primaryLight: '#4ADE80',
+  primaryDark: '#166534',
+  secondary: '#F59E0B',
+  secondaryLight: '#FBBF24',
+  accent: '#F59E0B',
+  background: '#0F1712',
+  surface: '#1A241E',
+  surfaceVariant: '#233128',
+  text: '#F1F5F2',
+  textSecondary: '#A7B8AC',
+  textLight: '#7A8C7F',
+  border: '#2B3B31',
+  errorLight: '#3B1818',
+  successLight: '#132D1E',
+  warningLight: '#332A12',
+  infoLight: '#17253D',
+  farmerLight: '#132D1E',
+  buyerLight: '#17253D',
+  adminLight: '#281B3D',
+  logisticsLight: '#332412',
+  cardShadow: 'rgba(0, 0, 0, 0.55)',
   white: '#FFFFFF',
+  gradientStart: '#0F1712',
+  gradientEnd: '#166534',
   isDark: true,
 };
 
@@ -82,6 +123,45 @@ export const FontSize = {
   display: rf(36),
 };
 
+/** Typography presets including tabular numerals for live prices & quantities */
+export const Typography: Record<string, TextStyle> = {
+  tabular: {
+    fontVariant: ['tabular-nums'],
+  },
+  priceLarge: {
+    fontSize: rf(22),
+    fontWeight: '800',
+    fontVariant: ['tabular-nums'],
+    letterSpacing: -0.3,
+  },
+  priceMedium: {
+    fontSize: rf(16),
+    fontWeight: '700',
+    fontVariant: ['tabular-nums'],
+  },
+  heading1: {
+    fontSize: rf(24),
+    fontWeight: '800',
+    lineHeight: rf(32),
+    letterSpacing: -0.4,
+  },
+  heading2: {
+    fontSize: rf(18),
+    fontWeight: '700',
+    lineHeight: rf(26),
+  },
+  body: {
+    fontSize: rf(14),
+    fontWeight: '400',
+    lineHeight: rf(21),
+  },
+  label: {
+    fontSize: rf(12),
+    fontWeight: '600',
+    lineHeight: rf(16),
+  },
+};
+
 /** Responsive border radii */
 export const BorderRadius = {
   xs: rs(4),
@@ -94,14 +174,14 @@ export const BorderRadius = {
 
 export const Shadows = {
   sm: {
-    shadowColor: '#1B5E20',
+    shadowColor: '#166534',
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.06,
     shadowRadius: 6,
     elevation: 2,
   },
   md: {
-    shadowColor: '#1B5E20',
+    shadowColor: '#166534',
     shadowOffset: { width: 0, height: 5 },
     shadowOpacity: 0.1,
     shadowRadius: 10,
@@ -115,12 +195,10 @@ export const Shadows = {
     elevation: 8,
   },
   glow: {
-    shadowColor: '#2E7D32',
+    shadowColor: '#16A34A',
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.25,
     shadowRadius: 12,
     elevation: 6,
   },
 };
-
-
