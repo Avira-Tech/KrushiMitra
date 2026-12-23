@@ -39,7 +39,7 @@ export default function LoginScreen({ navigation }: any) {
   const [selectedRole, setSelectedRole] = useState<'farmer' | 'buyer' | 'admin' | 'logistics'>(
     'farmer',
   );
-  const otpRef = useRef<TextInput>(null);
+  const otpRef = useRef<any>(null);
 
   // Auto-focus logic for better UX
   useEffect(() => {
