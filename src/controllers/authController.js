@@ -1080,11 +1080,11 @@ const loginWithPassword = async (req, res) => {
   const isEmail = trimmed.includes('@');
 
   const query = isEmail
-    ? { email: trimmed.toLowerCase() }
-    : buildPhoneQuery(sanitizePhone(trimmed));
+    ? { email: trimmed.toLowerCase(), name: { $exists: true, $ne: '' } }
+    : { ...buildPhoneQuery(sanitizePhone(trimmed)), name: { $exists: true, $ne: '' } };
 
   const user = await User.findOne(query).select('+password +securityStatus');
-  if (!user || !user.name) {
+  if (!user) {
     return sendUnauthorized(res, 'Invalid credentials');
   }
 
