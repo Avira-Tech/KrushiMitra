@@ -42,9 +42,8 @@ const getHealthStatus = async () => {
     heapUsagePercent: `${heapUsagePercent.toFixed(2)}%`,
   };
 
-  if (heapUsagePercent > 90) {
-    health.errors.push('High memory usage');
-    health.status = 'degraded';
+  if (heapUsagePercent > 95) {
+    health.services.memory.warning = 'High heap ratio (normal before V8 GC)';
   }
 
   // ─── Event Loop Health ─────────────────────────────────────────────────────

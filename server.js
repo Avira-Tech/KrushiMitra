@@ -81,16 +81,21 @@ const bootstrap = async () => {
     initializeSocket(io);
     logger.info('Socket.io initialized');
 
-    startDeliveryWorker();
-    logger.info('Delivery Worker initialized');
+    const { isRedisEnabled } = require('./src/config/redis');
+    if (isRedisEnabled) {
+      startDeliveryWorker();
+      logger.info('Delivery Worker initialized');
 
-    if (NODE_ENV !== 'test') {
-      const { startWebhookInboxWorker } = require('./src/controllers/webhookInboxController');
-      const { startReconciliationWorker } = require('./src/workers/reconciliationWorker');
-      const stripeClient = require('./src/config/stripe');
-      startWebhookInboxWorker();
-      startReconciliationWorker({ stripeClient });
-      logger.info('Webhook Inbox & Reconciliation Workers initialized');
+      if (NODE_ENV !== 'test') {
+        const { startWebhookInboxWorker } = require('./src/controllers/webhookInboxController');
+        const { startReconciliationWorker } = require('./src/workers/reconciliationWorker');
+        const stripeClient = require('./src/config/stripe');
+        startWebhookInboxWorker();
+        startReconciliationWorker({ stripeClient });
+        logger.info('Webhook Inbox & Reconciliation Workers initialized');
+      }
+    } else {
+      logger.info('ℹ️ BullMQ workers skipped (REDIS_URL not configured)');
     }
 
     server.listen(PORT, '0.0.0.0', () => {

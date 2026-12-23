@@ -1,6 +1,6 @@
 'use strict';
 const { Queue, Worker } = require('bullmq');
-const { redis } = require('../config/redis');
+const { redis, isRedisEnabled } = require('../config/redis');
 const WebhookEvent = require('../models/WebhookEvent');
 const {
   verifyRazorpaySignature,
@@ -67,12 +67,32 @@ function createFastAckWebhookHandler({ provider, stripeClient, webhookSecret }) 
         return res.status(200).json({ received: true, duplicate: true });
       }
 
-      await getWebhookQueue().add('process-webhook', {
-        provider,
-        eventId: String(eventId),
-        eventType,
-        payload: parsedPayload,
-      });
+      if (isRedisEnabled) {
+        await getWebhookQueue().add('process-webhook', {
+          provider,
+          eventId: String(eventId),
+          eventType,
+          payload: parsedPayload,
+        });
+      } else {
+        const contractId = parsedPayload?.metadata?.contractId || parsedPayload?.notes?.contractId;
+        if (
+          contractId &&
+          (eventType === 'payment_intent.succeeded' || eventType === 'payment.captured')
+        ) {
+          await transitionEscrowState({
+            contractId,
+            nextState: 'funded',
+            provider,
+            providerPaymentId: parsedPayload.id,
+            reference: `${provider}:${eventId}`,
+          });
+        }
+        await WebhookEvent.updateOne(
+          { provider, eventId: String(eventId) },
+          { $set: { status: 'processed', processedAt: new Date() } },
+        );
+      }
 
       return res.status(200).json({ received: true, queued: true });
     } catch (err) {
