@@ -26,6 +26,7 @@ import {
 } from '../services/api';
 import { cachedFetch, clearAllCache } from '../services/apiCache';
 import { processSyncQueue } from '../services/OfflineQueue';
+import { performSecureLogoutWipe } from '../services/reinstallHygiene';
 import { registerForPushNotificationsAsync } from '../utils/notificationHelper';
 import {
   normalizeCrop,
@@ -689,11 +690,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     } catch (e) {
       console.log('API Logout Error:', e);
     } finally {
-      await deleteToken(TOKEN_KEY);
-      await deleteToken(REFRESH_TOKEN_KEY);
-      await deleteToken(CSRF_TOKEN_KEY);
-      // Clear all cached API data
-      await clearAllCache();
+      await performSecureLogoutWipe();
       await AsyncStorage.multiRemove([
         'token', 'user', 'crops', 'offers', 'contracts', 'notifications',
       ]);

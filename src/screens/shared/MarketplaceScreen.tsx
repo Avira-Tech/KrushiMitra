@@ -18,11 +18,14 @@ import { DynamicText } from '../../components/shared/DynamicText';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { LinearGradient } from 'expo-linear-gradient';
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { Colors, FontSize, Spacing, BorderRadius, Shadows } from '../../constants/theme';
+import { Colors, FontSize, Spacing, BorderRadius, Shadows, Typography } from '../../constants/theme';
 import Skeleton from '../../components/shared/Skeleton';
 import { useApp } from '../../store/AppContext';
 import api, { getCrops } from '../../services/api';
 import { PaginationControls } from '../../components/shared/PaginationControls';
+import { useResponsive } from '../../hooks/useResponsive';
+import { MasterDetailLayout } from '../../components/shared/ResponsiveShell';
+import { Button, EmptyState, StatusBadge } from '../../components/ui';
 
 const { width } = Dimensions.get('window');
 
@@ -181,6 +184,9 @@ export default function MarketplaceScreen({ navigation }: any) {
     loadCrops(1, limit);
   }, [search, selectedQuality, sortBy, maxDistance, limit]);
 
+  const { isTabletPortrait, isTabletLandscape } = useResponsive();
+  const [selectedCrop, setSelectedCrop] = useState<any>(null);
+
   const onRefresh = useCallback(() => {
     setRefreshing(true);
     loadCrops(1);
@@ -328,47 +334,126 @@ export default function MarketplaceScreen({ navigation }: any) {
         </ScrollView>
       </View>
 
-      <FlatList
-        data={crops}
-        renderItem={({ item }) => (
-          <CropCard
-            item={item}
-            onPress={() => navigation.navigate('CropDetail', { crop: item })}
-            onOfferPress={() =>
-              item.status !== 'sold' && navigation.navigate('MakeOffer', { crop: item })
+      <MasterDetailLayout
+        master={
+          <FlatList
+            key={isTabletPortrait ? 'tablet-2col' : 'list-1col'}
+            numColumns={isTabletPortrait ? 2 : 1}
+            columnWrapperStyle={isTabletPortrait ? { gap: Spacing.sm } : undefined}
+            data={crops}
+            renderItem={({ item }) => (
+              <View style={isTabletPortrait ? { flex: 1 } : undefined}>
+                <CropCard
+                  item={item}
+                  onPress={() => {
+                    if (isTabletLandscape) {
+                      setSelectedCrop(item);
+                    } else {
+                      navigation.navigate('CropDetail', { crop: item });
+                    }
+                  }}
+                  onOfferPress={() =>
+                    item.status !== 'sold' && navigation.navigate('MakeOffer', { crop: item })
+                  }
+                  onRatingPress={() =>
+                    navigation.navigate('UserReviews', {
+                      userId: item.farmer?._id || item.farmer,
+                      userName: item.farmer?.name,
+                    })
+                  }
+                />
+              </View>
+            )}
+            keyExtractor={(item) => item._id || item.id || Math.random().toString()}
+            contentContainerStyle={{ padding: Spacing.md, paddingBottom: 100 }}
+            refreshControl={
+              <RefreshControl
+                refreshing={refreshing}
+                onRefresh={onRefresh}
+                colors={[Colors.primary]}
+              />
             }
-            onRatingPress={() =>
-              navigation.navigate('UserReviews', {
-                userId: item.farmer?._id || item.farmer,
-                userName: item.farmer?.name,
-              })
+            ListFooterComponent={
+              <PaginationControls
+                currentPage={page}
+                totalItems={total}
+                limit={limit}
+                onPageChange={(p) => loadCrops(p)}
+                onLimitChange={(l) => setLimit(l)}
+              />
+            }
+            ListEmptyComponent={
+              <EmptyState
+                icon="leaf-outline"
+                title="No Crops Found"
+                subtitle="Try adjusting your filters or search terms."
+              />
             }
           />
-        )}
-        keyExtractor={(item) => item._id || item.id || Math.random().toString()}
-        contentContainerStyle={{ padding: Spacing.md, paddingBottom: 100 }}
-        refreshControl={
-          <RefreshControl refreshing={refreshing} onRefresh={onRefresh} colors={[Colors.primary]} />
         }
-        ListFooterComponent={
-          <PaginationControls
-            currentPage={page}
-            totalItems={total}
-            limit={limit}
-            onPageChange={(p) => loadCrops(p)}
-            onLimitChange={(l) => setLimit(l)}
+        detail={
+          selectedCrop ? (
+            <ScrollView
+              style={{ flex: 1, backgroundColor: colors.background }}
+              contentContainerStyle={{ padding: Spacing.lg }}
+            >
+              <Image
+                source={{
+                  uri: String(
+                    selectedCrop.images?.[0]?.url ||
+                      selectedCrop.image ||
+                      'https://via.placeholder.com/600x320',
+                  ),
+                }}
+                style={{ width: '100%', height: 240, borderRadius: BorderRadius.lg }}
+                resizeMode="cover"
+              />
+              <View style={{ marginTop: Spacing.md, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+                <DynamicText style={[{ fontSize: FontSize.xxl, fontWeight: '800', color: colors.text, flex: 1 }]}>
+                  {selectedCrop.name}
+                </DynamicText>
+                <StatusBadge
+                  status={selectedCrop.status === 'sold' ? 'rejected' : 'approved'}
+                  label={selectedCrop.status === 'sold' ? 'Sold Out' : `Grade ${selectedCrop.quality || 'A'}`}
+                />
+              </View>
+              <DynamicText style={[{ fontSize: FontSize.xl, fontWeight: '800', color: colors.primary, marginTop: 8 }, Typography.tabular]}>
+                ₹{selectedCrop.pricePerKg}/kg · {((selectedCrop.quantity || 0) / 1000).toFixed(1)}T available
+              </DynamicText>
+              <DynamicText style={{ fontSize: FontSize.sm, color: colors.textSecondary, marginTop: 6 }}>
+                Farmer: {selectedCrop.farmer?.name || selectedCrop.farmerName || 'Verified Farmer'}
+              </DynamicText>
+              {selectedCrop.description ? (
+                <DynamicText style={{ fontSize: FontSize.md, color: colors.text, marginTop: Spacing.md, lineHeight: 22 }}>
+                  {selectedCrop.description}
+                </DynamicText>
+              ) : null}
+              <View style={{ flexDirection: 'row', gap: 12, marginTop: Spacing.lg }}>
+                <Button
+                  title="Make Offer"
+                  icon="pricetag"
+                  variant="primary"
+                  disabled={selectedCrop.status === 'sold'}
+                  onPress={() => navigation.navigate('MakeOffer', { crop: selectedCrop })}
+                  style={{ flex: 1 }}
+                />
+                <Button
+                  title="Full Details"
+                  icon="open-outline"
+                  variant="outline"
+                  onPress={() => navigation.navigate('CropDetail', { crop: selectedCrop })}
+                  style={{ flex: 1 }}
+                />
+              </View>
+            </ScrollView>
+          ) : null
+        }
+        emptyDetail={
+          <EmptyState
+            icon="storefront-outline"
+            title="Select a Crop"
+            subtitle="Tap any crop listing on the left to inspect quality, pricing, and make an offer."
           />
-        }
-        ListEmptyComponent={
-          <View style={styles.empty}>
-            <Ionicons name="leaf-outline" size={64} color={colors.primary + '20'} />
-            <DynamicText style={[styles.emptyTitle, { color: colors.text }]}>
-              No Crops Found
-            </DynamicText>
-            <DynamicText style={[styles.emptySub, { color: colors.textSecondary }]}>
-              Try adjusting your filters or search terms.
-            </DynamicText>
-          </View>
         }
       />
 

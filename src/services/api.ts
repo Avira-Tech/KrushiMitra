@@ -296,6 +296,17 @@ export const login = verifyOtp;
 export const register = (data: Record<string, unknown>) =>
   client.post('/auth/register', data).then((r) => r.data);
 
+export const loginWithPassword = (data: {
+  identifier: string;
+  password: string;
+  fcmToken?: string;
+}) => client.post('/auth/login-password', data).then((r) => r.data);
+
+export const updateLoginPreference = (data: {
+  preferredLoginMethod: 'otp' | 'password';
+  password?: string;
+}) => client.patch('/auth/login-preference', data).then((r) => r.data);
+
 export const googleAuth = (data: { idToken: string }) =>
   client.post('/auth/google', data).then((r) => r.data);
 
@@ -734,6 +745,8 @@ const api = {
   getChatContext,
   checkUser,
   checkAvailability,
+  loginWithPassword,
+  updateLoginPreference,
   toggleReaction: (id: string, emoji: string) =>
     client.post(`/chats/messages/${id}/reaction`, { emoji }).then((r) => r.data),
   getChatAdmin: () => client.get('/chats/help').then((r) => r.data),

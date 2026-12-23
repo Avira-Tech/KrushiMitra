@@ -17,7 +17,7 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { LinearGradient } from 'expo-linear-gradient';
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { Colors, FontSize, Spacing, BorderRadius, Shadows } from '../../constants/theme';
+import { Colors, FontSize, Spacing, BorderRadius, Shadows, Typography } from '../../constants/theme';
 import { useApp, Offer } from '../../store/AppContext';
 import { normalizeOffer } from '../../utils/normalizers';
 import OfferCard from '../../components/OfferCard';
@@ -26,6 +26,9 @@ import api from '../../services/api';
 import { DynamicText } from '../../components/shared/DynamicText';
 import { ScreenWrapper } from '../../components/shared/ScreenWrapper';
 import { PaginationControls } from '../../components/shared/PaginationControls';
+import { useResponsive } from '../../hooks/useResponsive';
+import { MasterDetailLayout } from '../../components/shared/ResponsiveShell';
+import { Button, EmptyState, StatusBadge } from '../../components/ui';
 export default function OffersScreen({ navigation }: any) {
   const insets = useSafeAreaInsets();
   const { state, dispatch, getColors } = useApp();
@@ -45,6 +48,8 @@ export default function OffersScreen({ navigation }: any) {
   const [offers, setOffers] = useState<Offer[]>([]);
   const userId = String(state.user?.id || state.user?._id || '');
   const isFarmer = state.user?.role === 'farmer';
+  const { isTabletLandscape } = useResponsive();
+  const [inspectedOffer, setInspectedOffer] = useState<Offer | null>(null);
 
 
   const loadOffers = useCallback(
@@ -313,37 +318,110 @@ export default function OffersScreen({ navigation }: any) {
           ))}
         </ScrollView>
       </View>
-      <FlatList
-        data={offers}
-        keyExtractor={(item) => String(item.id)}
-        contentContainerStyle={{ padding: Spacing.md, paddingBottom: 100 }}
-        refreshControl={
-          <RefreshControl refreshing={refreshing} onRefresh={onRefresh} colors={[colors.primary]} />
+      <MasterDetailLayout
+        master={
+          <FlatList
+            data={offers}
+            keyExtractor={(item) => String(item.id)}
+            contentContainerStyle={{ padding: Spacing.md, paddingBottom: 100 }}
+            refreshControl={
+              <RefreshControl
+                refreshing={refreshing}
+                onRefresh={onRefresh}
+                colors={[colors.primary]}
+              />
+            }
+            renderItem={(info) => (
+              <TouchableOpacity
+                activeOpacity={0.92}
+                onPress={() => isTabletLandscape && setInspectedOffer(info.item)}
+              >
+                {renderOffer(info)}
+              </TouchableOpacity>
+            )}
+            ListEmptyComponent={
+              <EmptyState
+                icon="chatbubbles-outline"
+                title="No Negotiations"
+                subtitle="Negotiations for your crop biddings will appear here."
+              />
+            }
+            ListFooterComponent={
+              <View style={{ paddingBottom: 40 }}>
+                <PaginationControls
+                  currentPage={page}
+                  totalItems={total}
+                  limit={limit}
+                  onPageChange={(p) => loadOffers(p)}
+                  onLimitChange={(l) => setLimit(l)}
+                />
+              </View>
+            }
+          />
         }
-        renderItem={renderOffer}
-        ListEmptyComponent={
-          <View style={styles.emptyState}>
-            <View style={[styles.emptyIconCircle, { backgroundColor: colors.primary + '15' }]}>
-              <Ionicons name="chatbubbles-outline" size={50} color={colors.primary} />
-            </View>
-            <DynamicText style={[styles.emptyTitle, { color: colors.text }]}>
-              No Negotiations
-            </DynamicText>
-            <DynamicText style={[styles.emptySubtitle, { color: colors.textSecondary }]}>
-              Negotiations for your crop biddings will appear here.
-            </DynamicText>
-          </View>
+        detail={
+          inspectedOffer ? (
+            <ScrollView
+              style={{ flex: 1, backgroundColor: colors.background }}
+              contentContainerStyle={{ padding: Spacing.lg }}
+            >
+              <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+                <DynamicText style={{ fontSize: FontSize.xl, fontWeight: '800', color: colors.text }}>
+                  {inspectedOffer.cropName || 'Crop Offer'}
+                </DynamicText>
+                <StatusBadge status={inspectedOffer.status} />
+              </View>
+              <View
+                style={{
+                  marginTop: Spacing.md,
+                  padding: Spacing.md,
+                  borderRadius: BorderRadius.md,
+                  backgroundColor: colors.surface,
+                  borderWidth: 1,
+                  borderColor: colors.border,
+                  gap: 8,
+                }}
+              >
+                <DynamicText style={[{ fontSize: FontSize.xxl, fontWeight: '800', color: colors.primary }, Typography.tabular]}>
+                  ₹{inspectedOffer.pricePerKg}/kg
+                </DynamicText>
+                <DynamicText style={[{ fontSize: FontSize.md, color: colors.textSecondary }, Typography.tabular]}>
+                  Quantity: {inspectedOffer.quantity} kg · Total: ₹
+                  {(inspectedOffer.totalAmount || (inspectedOffer.pricePerKg || 0) * (inspectedOffer.quantity || 0)).toLocaleString('en-IN')}
+                </DynamicText>
+                <DynamicText style={{ fontSize: FontSize.sm, color: colors.textLight }}>
+                  {isFarmer ? `Buyer: ${inspectedOffer.buyerName}` : `Farmer: ${inspectedOffer.farmerName}`}
+                </DynamicText>
+              </View>
+              <View style={{ flexDirection: 'row', gap: 12, marginTop: Spacing.lg }}>
+                <Button
+                  title="Open Contracts"
+                  icon="document-text"
+                  variant="primary"
+                  onPress={() => navigation.navigate('Contracts')}
+                  style={{ flex: 1 }}
+                />
+                <Button
+                  title="Counter Offer"
+                  icon="swap-horizontal"
+                  variant="outline"
+                  onPress={() => {
+                    setSelectedOffer(inspectedOffer);
+                    setCounterPrice(String(inspectedOffer.pricePerKg || ''));
+                    setShowCounterModal(true);
+                  }}
+                  style={{ flex: 1 }}
+                />
+              </View>
+            </ScrollView>
+          ) : null
         }
-        ListFooterComponent={
-          <View style={{ paddingBottom: 40 }}>
-            <PaginationControls
-              currentPage={page}
-              totalItems={total}
-              limit={limit}
-              onPageChange={(p) => loadOffers(p)}
-              onLimitChange={(l) => setLimit(l)}
-            />
-          </View>
+        emptyDetail={
+          <EmptyState
+            icon="document-text-outline"
+            title="Select a Negotiation"
+            subtitle="Tap an offer on the left to review pricing, quantity, and contract actions."
+          />
         }
       />
 

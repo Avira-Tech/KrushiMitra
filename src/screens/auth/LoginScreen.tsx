@@ -24,6 +24,10 @@ export default function LoginScreen({ navigation }: any) {
   const colors = getColors();
 
   const [phone, setPhone] = useState('');
+  const [identifier, setIdentifier] = useState('');
+  const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
+  const [loginMode, setLoginMode] = useState<'otp' | 'password'>('otp');
   const [otp, setOtp] = useState('');
   const [otpSent, setOtpSent] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -68,6 +72,13 @@ export default function LoginScreen({ navigation }: any) {
             },
           ],
         );
+        return;
+      }
+
+      if (checkResult.success && checkResult.data?.preferredLoginMethod === 'password') {
+        setLoginMode('password');
+        setIdentifier(cleanPhone);
+        setError('This account uses Password login. Please enter your password below.');
         return;
       }
 
@@ -137,6 +148,38 @@ export default function LoginScreen({ navigation }: any) {
     }
   };
 
+  const handlePasswordLogin = async () => {
+    const idValue = identifier.trim() || phone.replace(/\D/g, '').slice(-10);
+    if (!idValue || password.length < 8) {
+      setError('Enter your registered phone/email and password (min 8 characters)');
+      return;
+    }
+
+    setLoading(true);
+    setError('');
+    try {
+      const result = await api.loginWithPassword({ identifier: idValue, password });
+      if (!result.success) {
+        setError(result.message || 'Invalid credentials');
+        return;
+      }
+      const { accessToken, refreshToken, csrfToken, user } = result.data;
+      if (accessToken) await storeToken(TOKEN_KEY, accessToken);
+      if (refreshToken) await storeToken(REFRESH_TOKEN_KEY, refreshToken);
+
+      dispatch({ type: 'SET_USER', payload: user });
+      dispatch({ type: 'SET_TOKEN', payload: accessToken });
+      if (csrfToken) dispatch({ type: 'SET_CSRF_TOKEN', payload: csrfToken });
+      dispatch({ type: 'SET_AUTH', payload: true });
+      fetchData().catch(() => {});
+    } catch (err: any) {
+      const { message } = api.handleError(err);
+      setError(message);
+    } finally {
+      setLoading(false);
+    }
+  };
+
   const roles = [
     { key: 'farmer', label: 'Farmer', icon: '👨‍🌾', color: Colors.primary, desc: 'Sell produce' },
     { key: 'buyer', label: 'Buyer', icon: '🏪', color: '#1976D2', desc: 'Direct sourcing' },
@@ -192,78 +235,189 @@ export default function LoginScreen({ navigation }: any) {
           </View>
         </View>
 
-        {/* Input Fields */}
-        <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Mobile Number</Text>
-          <View style={styles.inputRow}>
-            <View style={styles.prefix}>
-              <Text style={styles.prefixText}>🇮🇳 +91</Text>
-            </View>
-            <TextInput
-              style={styles.phoneInput}
-              placeholder="10-digit mobile number"
-              placeholderTextColor={colors.textLight}
-              keyboardType="phone-pad"
-              maxLength={10}
-              value={phone}
-              onChangeText={(v) => {
-                setPhone(v.replace(/\D/g, ''));
-                setError('');
-              }}
-              editable={!loading && !otpSent}
-            />
+        {/* Login Method Selector */}
+        <View style={[styles.section, { marginBottom: 12 }]}>
+          <Text style={styles.sectionTitle}>Sign In Method</Text>
+          <View style={{ flexDirection: 'row', gap: 10 }}>
+            {(['otp', 'password'] as const).map((mode) => {
+              const active = loginMode === mode;
+              return (
+                <TouchableOpacity
+                  key={mode}
+                  onPress={() => {
+                    setLoginMode(mode);
+                    setError('');
+                    setOtpSent(false);
+                  }}
+                  style={{
+                    flex: 1,
+                    minHeight: 46,
+                    borderRadius: BorderRadius.md,
+                    borderWidth: 1.5,
+                    borderColor: active ? colors.primary : colors.border,
+                    backgroundColor: active ? colors.surfaceVariant : colors.surface,
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                  }}
+                >
+                  <Text
+                    style={{
+                      fontWeight: '700',
+                      color: active ? colors.primary : colors.textSecondary,
+                    }}
+                  >
+                    {mode === 'otp' ? '📱 OTP Login' : '🔐 Password Login'}
+                  </Text>
+                </TouchableOpacity>
+              );
+            })}
           </View>
-          {!!error && !otpSent && <Text style={styles.errorText}>{error}</Text>}
         </View>
 
-        {otpSent && (
-          <View style={styles.section}>
-            <Text style={styles.sectionTitle}>Enter 6-Digit OTP</Text>
-            <TextInput
-              ref={otpRef}
-              style={styles.otpInput}
-              placeholder="• • • • • •"
-              placeholderTextColor={colors.textLight}
-              keyboardType="number-pad"
-              maxLength={6}
-              value={otp}
-              onChangeText={(v) => {
-                setOtp(v.replace(/\D/g, ''));
-                setError('');
-              }}
-            />
-            <View style={styles.otpFooter}>
-              <TouchableOpacity
-                onPress={() => {
-                  setOtpSent(false);
-                  setOtp('');
-                }}
-              >
-                <Text style={styles.changePhone}>Change Number</Text>
-              </TouchableOpacity>
-              <TouchableOpacity onPress={handleSendOtp} disabled={loading}>
-                <Text style={[styles.resendText, loading && { opacity: 0.5 }]}>Resend OTP</Text>
-              </TouchableOpacity>
+        {loginMode === 'otp' ? (
+          <>
+            {/* Input Fields */}
+            <View style={styles.section}>
+              <Text style={styles.sectionTitle}>Mobile Number</Text>
+              <View style={styles.inputRow}>
+                <View style={styles.prefix}>
+                  <Text style={styles.prefixText}>🇮🇳 +91</Text>
+                </View>
+                <TextInput
+                  style={styles.phoneInput}
+                  placeholder="10-digit mobile number"
+                  placeholderTextColor={colors.textLight}
+                  keyboardType="phone-pad"
+                  maxLength={10}
+                  value={phone}
+                  onChangeText={(v) => {
+                    setPhone(v.replace(/\D/g, ''));
+                    setError('');
+                  }}
+                  editable={!loading && !otpSent}
+                />
+              </View>
+              {!!error && !otpSent && <Text style={styles.errorText}>{error}</Text>}
             </View>
-            {!!error && <Text style={[styles.errorText, { textAlign: 'center' }]}>{error}</Text>}
-          </View>
-        )}
 
-        <View style={{ marginTop: 20 }}>
-          <TouchableOpacity
-            style={[styles.mainBtn, loading && { opacity: 0.7 }]}
-            onPress={otpSent ? handleVerifyOtp : handleSendOtp}
-            disabled={loading}
-          >
-            {loading ? (
-              <ActivityIndicator color="#FFF" />
-            ) : (
-              <Text style={styles.mainBtnText}>
-                {otpSent ? 'Secure Verify & Login' : 'Get Verification Code'}
-              </Text>
+            {otpSent && (
+              <View style={styles.section}>
+                <Text style={styles.sectionTitle}>Enter 6-Digit OTP</Text>
+                <TextInput
+                  ref={otpRef}
+                  style={styles.otpInput}
+                  placeholder="• • • • • •"
+                  placeholderTextColor={colors.textLight}
+                  keyboardType="number-pad"
+                  maxLength={6}
+                  value={otp}
+                  onChangeText={(v) => {
+                    setOtp(v.replace(/\D/g, ''));
+                    setError('');
+                  }}
+                />
+                <View style={styles.otpFooter}>
+                  <TouchableOpacity
+                    onPress={() => {
+                      setOtpSent(false);
+                      setOtp('');
+                    }}
+                  >
+                    <Text style={styles.changePhone}>Change Number</Text>
+                  </TouchableOpacity>
+                  <TouchableOpacity onPress={handleSendOtp} disabled={loading}>
+                    <Text style={[styles.resendText, loading && { opacity: 0.5 }]}>
+                      Resend OTP
+                    </Text>
+                  </TouchableOpacity>
+                </View>
+                {!!error && <Text style={[styles.errorText, { textAlign: 'center' }]}>{error}</Text>}
+              </View>
             )}
-          </TouchableOpacity>
-        </View>
+
+            <View style={{ marginTop: 20 }}>
+              <TouchableOpacity
+                style={[styles.mainBtn, loading && { opacity: 0.7 }]}
+                onPress={otpSent ? handleVerifyOtp : handleSendOtp}
+                disabled={loading}
+              >
+                {loading ? (
+                  <ActivityIndicator color="#FFF" />
+                ) : (
+                  <Text style={styles.mainBtnText}>{otpSent ? 'Verify & Sign In' : 'Send OTP'}</Text>
+                )}
+              </TouchableOpacity>
+            </View>
+          </>
+        ) : (
+          <>
+            <View style={styles.section}>
+              <Text style={styles.sectionTitle}>Phone Number or Email</Text>
+              <View style={styles.inputRow}>
+                <View style={styles.prefix}>
+                  <Ionicons name="person-outline" size={18} color={colors.textSecondary} />
+                </View>
+                <TextInput
+                  style={styles.phoneInput}
+                  placeholder="10-digit phone or email address"
+                  placeholderTextColor={colors.textLight}
+                  autoCapitalize="none"
+                  value={identifier}
+                  onChangeText={(v) => {
+                    setIdentifier(v);
+                    setError('');
+                  }}
+                  editable={!loading}
+                />
+              </View>
+            </View>
+            <View style={styles.section}>
+              <Text style={styles.sectionTitle}>Password</Text>
+              <View style={styles.inputRow}>
+                <View style={styles.prefix}>
+                  <Ionicons name="lock-closed-outline" size={18} color={colors.textSecondary} />
+                </View>
+                <TextInput
+                  style={styles.phoneInput}
+                  placeholder="Enter your password"
+                  placeholderTextColor={colors.textLight}
+                  secureTextEntry={!showPassword}
+                  value={password}
+                  onChangeText={(v) => {
+                    setPassword(v);
+                    setError('');
+                  }}
+                  editable={!loading}
+                />
+                <TouchableOpacity
+                  onPress={() => setShowPassword((prev) => !prev)}
+                  style={{ paddingHorizontal: 14, justifyContent: 'center', alignItems: 'center' }}
+                >
+                  <Ionicons
+                    name={showPassword ? 'eye-off' : 'eye'}
+                    size={20}
+                    color={colors.textSecondary}
+                  />
+                </TouchableOpacity>
+              </View>
+              {!!error && <Text style={styles.errorText}>{error}</Text>}
+            </View>
+
+            <View style={{ marginTop: 20 }}>
+              <TouchableOpacity
+                style={[styles.mainBtn, loading && { opacity: 0.7 }]}
+                onPress={handlePasswordLogin}
+                disabled={loading}
+              >
+                {loading ? (
+                  <ActivityIndicator color="#FFF" />
+                ) : (
+                  <Text style={styles.mainBtnText}>Sign In with Password</Text>
+                )}
+              </TouchableOpacity>
+            </View>
+          </>
+        )}
 
         <View style={styles.divider}>
           <View style={styles.line} />
@@ -382,6 +536,8 @@ const styles = StyleSheet.create({
   },
   inputRow: {
     flexDirection: 'row',
+    alignItems: 'center',
+    minHeight: 54,
     backgroundColor: Colors.white,
     borderRadius: rs(16),
     borderWidth: 1.5,

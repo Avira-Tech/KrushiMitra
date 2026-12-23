@@ -122,7 +122,8 @@
           "icon": "./assets/krushimitra_logo.png",
           "color": "#2E7D32"
         }
-      ]
+      ],
+      "expo-status-bar"
     ],
     "extra": {
       "eas": {

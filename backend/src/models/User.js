@@ -44,6 +44,11 @@ const userSchema = new mongoose.Schema(
       select: false, // never returned in queries unless explicitly projected
       default: undefined,
     },
+    preferredLoginMethod: {
+      type: String,
+      enum: ['otp', 'password'],
+      default: 'otp',
+    },
 
     // ─── Role ────────────────────────────────────────────────────────────────
     role: {

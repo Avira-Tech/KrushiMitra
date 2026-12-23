@@ -30,6 +30,8 @@ import { useApp } from '../../store/AppContext';
 import { ScreenWrapper } from '../../components/shared/ScreenWrapper';
 import { DynamicText } from '../../components/shared/DynamicText';
 import { PaginationControls } from '../../components/shared/PaginationControls';
+import { useResponsive } from '../../hooks/useResponsive';
+import { EmptyState, KpiSkeletonRow, ListSkeleton } from '../../components/ui';
 
 const { width } = Dimensions.get('window');
 
@@ -468,13 +470,9 @@ export default function AdminDashboard({ navigation }: any) {
       </LinearGradient>
 
       {loading && !refreshing ? (
-        <View style={{ flex: 1, padding: 20 }}>
-          <Skeleton height={150} style={{ borderRadius: 20, marginBottom: 20 }} />
-          <View style={{ flexDirection: 'row', gap: 15, marginBottom: 20 }}>
-            <Skeleton width={(width - 55) / 2} height={100} style={{ borderRadius: 20 }} />
-            <Skeleton width={(width - 55) / 2} height={100} style={{ borderRadius: 20 }} />
-          </View>
-          <Skeleton height={200} style={{ borderRadius: 20 }} />
+        <View style={{ flex: 1, paddingVertical: 20, gap: 16 }}>
+          <KpiSkeletonRow count={2} />
+          <ListSkeleton rows={4} />
         </View>
       ) : (
         <View style={{ flex: 1 }}>
@@ -488,15 +486,15 @@ export default function AdminDashboard({ navigation }: any) {
                 : <DisputeCard item={item} onResolve={() => { }} colors={colors} />
               }
               ListEmptyComponent={
-                <View style={styles.emptyStateCenter}>
-                  <Ionicons name={activeTab === 'verify' ? 'checkmark-circle-outline' : 'happy-outline'} size={80} color={colors.border} />
-                  <DynamicText style={[styles.emptyTitle, { color: colors.textSecondary }]}>
-                    {activeTab === 'verify' ? 'All Verified' : 'Zero Disputes'}
-                  </DynamicText>
-                  <DynamicText style={{ color: colors.textLight, textAlign: 'center' }}>
-                    {activeTab === 'verify' ? 'No pending registrations at the moment.' : 'The network is running smoothly with no active conflicts.'}
-                  </DynamicText>
-                </View>
+                <EmptyState
+                  icon={activeTab === 'verify' ? 'checkmark-circle-outline' : 'happy-outline'}
+                  title={activeTab === 'verify' ? 'All Verified' : 'Zero Disputes'}
+                  subtitle={
+                    activeTab === 'verify'
+                      ? 'No pending registrations at the moment.'
+                      : 'The network is running smoothly with no active conflicts.'
+                  }
+                />
               }
             />
           )}

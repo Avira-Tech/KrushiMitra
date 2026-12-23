@@ -17,7 +17,8 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import Skeleton from '../../components/shared/Skeleton';
-import { Colors, FontSize, Spacing, BorderRadius, Shadows } from '../../constants/theme';
+import { Colors, FontSize, Spacing, BorderRadius, Shadows, Typography } from '../../constants/theme';
+import { MandiTicker, StatusBadge } from '../../components/ui';
 import { useApp } from '../../store/AppContext';
 import api from '../../services/api';
 import FeatureTour from '../../components/shared/FeatureTour';
@@ -269,16 +270,11 @@ export default function FarmerDashboard({ navigation }: any) {
             <DynamicText style={styles.greeting}>Jai Kisan! 🌾</DynamicText>
             <DynamicText style={styles.userName}>{state.user?.name || 'Farmer'}</DynamicText>
             <View style={styles.headerBadgeRow}>
-              <View style={styles.verifiedRow}>
-                <Ionicons
-                  name={state.user?.isVerified ? 'checkmark-circle' : 'time'}
-                  size={14}
-                  color={state.user?.isVerified ? '#A5D6A7' : Colors.secondaryLight}
-                />
-                <DynamicText style={styles.verifiedText}>
-                  {state.user?.isVerified ? 'Verified Farmer' : 'Pending Verification'}
-                </DynamicText>
-              </View>
+              <StatusBadge
+                status={state.user?.isVerified ? 'approved' : state.user?.verificationStatus || 'pending'}
+                label={state.user?.isVerified ? 'Verified Farmer' : 'Pending KYC'}
+                compact
+              />
               {state.user?.rating?.count > 0 && (
                 <View style={styles.ratingBadge}>
                   <Ionicons name="star" size={12} color="#FFD700" />
@@ -322,7 +318,7 @@ export default function FarmerDashboard({ navigation }: any) {
         <View style={styles.statsRow}>
           <View style={styles.statItem}>
             <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-              <DynamicText style={styles.statValue}>
+              <DynamicText style={[styles.statValue, Typography.tabular]}>
                 {isAmountVisible ? formatCurrency(totalRevenue) : '₹ ••••••'}
               </DynamicText>
               <TouchableOpacity
@@ -340,14 +336,20 @@ export default function FarmerDashboard({ navigation }: any) {
           </View>
           <View style={styles.statDivider} />
           <View style={styles.statItem}>
-            <DynamicText style={[styles.statValue, pendingOffersCount > 0 && { color: '#FFD54F' }]}>
+            <DynamicText
+              style={[
+                styles.statValue,
+                Typography.tabular,
+                pendingOffersCount > 0 && { color: '#FFD54F' },
+              ]}
+            >
               {pendingOffersCount}
             </DynamicText>
             <DynamicText style={styles.statLabel}>New Offers</DynamicText>
           </View>
           <View style={styles.statDivider} />
           <View style={styles.statItem}>
-            <DynamicText style={styles.statValue}>{totalOrders}</DynamicText>
+            <DynamicText style={[styles.statValue, Typography.tabular]}>{totalOrders}</DynamicText>
             <DynamicText style={styles.statLabel}>Orders</DynamicText>
           </View>
         </View>
@@ -463,6 +465,12 @@ export default function FarmerDashboard({ navigation }: any) {
             </LinearGradient>
           </TouchableOpacity>
         </View>
+
+        <MandiTicker
+          items={state.mandiPrices || []}
+          onItemPress={() => navigation.navigate('MandiPrices')}
+          onViewAll={() => navigation.navigate('MandiPrices')}
+        />
 
         {pendingOffersCount > 0 && (
           <TouchableOpacity
