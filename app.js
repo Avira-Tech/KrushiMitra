@@ -55,6 +55,7 @@ const expenseRoutes = require('./src/routes/expenseRoutes');
 const priceAlertRoutes = require('./src/routes/priceAlertRoutes');
 const communityRoutes = require('./src/routes/communityRoutes');
 const bookingRoutes = require('./src/routes/bookingRoutes');
+const aiRoutes = require('./src/routes/aiRoutes');
 
 const app = express();
 
@@ -243,6 +244,7 @@ app.use(`${API_PREFIX}/logistics`, logisticsRoutes);
 app.use(`${API_PREFIX}/expenses`, expenseRoutes);
 app.use(`${API_PREFIX}/price-alerts`, priceAlertRoutes);
 app.use(`${API_PREFIX}/community`, communityRoutes);
+app.use(`${API_PREFIX}/ai`, aiRoutes);
 app.use(`${API_PREFIX}/bookings`, bookingRoutes);
 app.use(`${API_PREFIX}/`, paymentPageRoute);
 
