@@ -164,10 +164,14 @@ client.interceptors.response.use(
     const originalRequest = error.config as AxiosRequestConfig & { _retry?: boolean };
 
     if (error.response?.status === 401 && !originalRequest._retry) {
-      // Don't intercept logout or refresh calls to avoid infinite loops
+      // Don't intercept auth endpoints or logout/refresh calls to avoid infinite loops
       if (
         originalRequest.url?.includes('/auth/logout') ||
-        originalRequest.url?.includes('/auth/refresh-token')
+        originalRequest.url?.includes('/auth/refresh-token') ||
+        originalRequest.url?.includes('/auth/login-password') ||
+        originalRequest.url?.includes('/auth/verify-otp') ||
+        originalRequest.url?.includes('/auth/register') ||
+        originalRequest.url?.includes('/auth/send-otp')
       ) {
         return Promise.reject(error);
       }

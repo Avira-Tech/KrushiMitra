@@ -14,7 +14,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { Colors, FontSize, Spacing, BorderRadius, Shadows } from '../../constants/theme';
 import { useApp } from '../../store/AppContext';
-import api, { storeToken, TOKEN_KEY, REFRESH_TOKEN_KEY } from '../../services/api';
+import api, { storeToken, setCsrfToken, TOKEN_KEY, REFRESH_TOKEN_KEY } from '../../services/api';
 import { ScreenWrapper } from '../../components/shared/ScreenWrapper';
 import { rf, rp, rs, isTablet, isSmallPhone } from '../../utils/responsive';
 
@@ -25,6 +25,7 @@ export default function LoginScreen({ navigation }: any) {
 
   const [phone, setPhone] = useState('');
   const [identifier, setIdentifier] = useState('');
+  const [identifierType, setIdentifierType] = useState<'phone' | 'email'>('phone');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [loginMode, setLoginMode] = useState<'otp' | 'password'>('otp');
@@ -131,6 +132,7 @@ export default function LoginScreen({ navigation }: any) {
       // Secure Storage
       if (accessToken) await storeToken(TOKEN_KEY, accessToken);
       if (refreshToken) await storeToken(REFRESH_TOKEN_KEY, refreshToken);
+      if (csrfToken) setCsrfToken(csrfToken);
 
       // Global State Update
       dispatch({ type: 'SET_USER', payload: user });
@@ -166,6 +168,7 @@ export default function LoginScreen({ navigation }: any) {
       const { accessToken, refreshToken, csrfToken, user } = result.data;
       if (accessToken) await storeToken(TOKEN_KEY, accessToken);
       if (refreshToken) await storeToken(REFRESH_TOKEN_KEY, refreshToken);
+      if (csrfToken) setCsrfToken(csrfToken);
 
       dispatch({ type: 'SET_USER', payload: user });
       dispatch({ type: 'SET_TOKEN', payload: accessToken });
@@ -352,19 +355,40 @@ export default function LoginScreen({ navigation }: any) {
         ) : (
           <>
             <View style={styles.section}>
-              <Text style={styles.sectionTitle}>Phone Number or Email</Text>
+              <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 }}>
+                <Text style={[styles.sectionTitle, { marginBottom: 0 }]}>
+                  {identifierType === 'phone' ? 'Mobile Number' : 'Email Address'}
+                </Text>
+                <TouchableOpacity
+                  onPress={() => {
+                    setIdentifierType((prev) => (prev === 'phone' ? 'email' : 'phone'));
+                    setIdentifier('');
+                    setError('');
+                  }}
+                >
+                  <Text style={{ fontSize: rf(12), fontWeight: '700', color: colors.primary }}>
+                    {identifierType === 'phone' ? 'Use Email instead' : 'Use Mobile Number'}
+                  </Text>
+                </TouchableOpacity>
+              </View>
               <View style={styles.inputRow}>
                 <View style={styles.prefix}>
-                  <Ionicons name="person-outline" size={18} color={colors.textSecondary} />
+                  {identifierType === 'phone' ? (
+                    <Text style={styles.prefixText}>🇮🇳 +91</Text>
+                  ) : (
+                    <Ionicons name="mail-outline" size={18} color={colors.textSecondary} />
+                  )}
                 </View>
                 <TextInput
                   style={styles.phoneInput}
-                  placeholder="10-digit phone or email address"
+                  placeholder={identifierType === 'phone' ? '10-digit mobile number' : 'Enter email address'}
                   placeholderTextColor={colors.textLight}
+                  keyboardType={identifierType === 'phone' ? 'phone-pad' : 'email-address'}
+                  maxLength={identifierType === 'phone' ? 10 : 100}
                   autoCapitalize="none"
                   value={identifier}
                   onChangeText={(v) => {
-                    setIdentifier(v);
+                    setIdentifier(identifierType === 'phone' ? v.replace(/\D/g, '') : v);
                     setError('');
                   }}
                   editable={!loading}

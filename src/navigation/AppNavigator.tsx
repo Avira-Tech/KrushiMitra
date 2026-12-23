@@ -90,29 +90,48 @@ import PriceTrendsScreen from '../screens/shared/PriceTrendsScreen';
 const Stack = createNativeStackNavigator();
 const Tab = createBottomTabNavigator();
 
-// Common Tab Screen Options to keep code DRY
-const getTabOptions = (activeColor: string, colors: any, isTablet: boolean = false) => ({
+// Common Tab Screen Options to keep code DRY & mobile-safe across all Android/iOS insets
+const getTabOptions = (
+  activeColor: string,
+  colors: any,
+  isTablet: boolean = false,
+  bottomInset: number = 0,
+  isSmallPhone: boolean = false,
+) => ({
   headerShown: false,
   tabBarHideOnKeyboard: true,
   tabBarStyle: isTablet
     ? { display: 'none' }
     : [
         styles.tabBar,
-        { backgroundColor: colors.surface, borderTopColor: colors.border },
-        Platform.OS === 'android' ? { elevation: 8 } : { height: 90, paddingBottom: 30 },
+        {
+          backgroundColor: colors.surface,
+          borderTopColor: colors.border,
+          height: (isSmallPhone ? 58 : 64) + bottomInset,
+          paddingBottom: Math.max(bottomInset, 8),
+          paddingTop: 6,
+        },
+        Platform.OS === 'android' ? { elevation: 8 } : null,
       ],
   tabBarActiveTintColor: activeColor,
   tabBarInactiveTintColor: colors.textLight,
-  tabBarLabelStyle: { fontSize: 10, fontWeight: '600', marginBottom: 4 },
+  tabBarLabelStyle: {
+    fontSize: isSmallPhone ? 10 : 11,
+    fontWeight: '600',
+    marginBottom: 2,
+  },
+  tabBarItemStyle: {
+    paddingVertical: 2,
+  },
 });
 
 function LogisticsTabs() {
   const { getColors } = useApp();
   const colors = getColors();
-  const { isTablet } = useResponsive();
+  const { isTablet, insets, width } = useResponsive();
   return (
     <AdaptiveRoleShell activeRoute="Dashboard">
-      <Tab.Navigator id="logisticsTabs" screenOptions={getTabOptions(colors.primary, colors, isTablet) as any}>
+      <Tab.Navigator id="logisticsTabs" screenOptions={getTabOptions(colors.primary, colors, isTablet, insets.bottom, width < 360) as any}>
       <Tab.Screen
         name="Dashboard"
         component={LogisticsDashboard}
@@ -157,12 +176,12 @@ function LogisticsTabs() {
 function FarmerTabs() {
   const { state, getColors } = useApp();
   const colors = getColors();
-  const { isTablet } = useResponsive();
+  const { isTablet, insets, width } = useResponsive();
   const pendingOffers = (state.offers || []).filter((o) => o.status === 'pending').length;
 
   return (
     <AdaptiveRoleShell activeRoute="Dashboard">
-      <Tab.Navigator id="farmerTabs" screenOptions={getTabOptions(colors.primary, colors, isTablet) as any}>
+      <Tab.Navigator id="farmerTabs" screenOptions={getTabOptions(colors.primary, colors, isTablet, insets.bottom, width < 360) as any}>
       <Tab.Screen
         name="Dashboard"
         component={FarmerDashboard}
@@ -237,11 +256,11 @@ function FarmerTabs() {
 function BuyerTabs() {
   const { state, getColors } = useApp();
   const colors = getColors();
-  const { isTablet } = useResponsive();
+  const { isTablet, insets, width } = useResponsive();
 
   return (
     <AdaptiveRoleShell activeRoute="Dashboard">
-      <Tab.Navigator id="buyerTabs" screenOptions={getTabOptions(colors.primary, colors, isTablet) as any}>
+      <Tab.Navigator id="buyerTabs" screenOptions={getTabOptions(colors.primary, colors, isTablet, insets.bottom, width < 360) as any}>
       <Tab.Screen
         name="Dashboard"
         component={BuyerDashboard}
@@ -303,10 +322,10 @@ function BuyerTabs() {
 function AdminTabs() {
   const { state, getColors } = useApp();
   const colors = getColors();
-  const { isTablet } = useResponsive();
+  const { isTablet, insets, width } = useResponsive();
   return (
     <AdaptiveRoleShell activeRoute="AdminDashboard">
-      <Tab.Navigator id="adminTabs" screenOptions={getTabOptions(Colors.adminPurple, colors, isTablet) as any}>
+      <Tab.Navigator id="adminTabs" screenOptions={getTabOptions(Colors.adminPurple, colors, isTablet, insets.bottom, width < 360) as any}>
       <Tab.Screen
         name="AdminDashboard"
         component={AdminDashboard}

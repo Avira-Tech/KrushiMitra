@@ -1,10 +1,12 @@
 import React, { useEffect, useState } from 'react';
 import { View, Text, StyleSheet, Animated } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useApp } from '../../store/AppContext';
 import { getQueue } from '../../services/OfflineQueue';
 
 export const OfflineStatusBanner: React.FC = () => {
+  const insets = useSafeAreaInsets();
   const { state } = useApp();
   const isOffline = state.isOffline;
   const [queuedCount, setQueuedCount] = useState<number>(0);
@@ -64,6 +66,7 @@ export const OfflineStatusBanner: React.FC = () => {
     <Animated.View
       style={[
         styles.banner,
+        { paddingTop: Math.max(insets.top, 6) },
         isOffline ? styles.bannerOffline : styles.bannerSynced,
         { opacity: fadeAnim },
       ]}
