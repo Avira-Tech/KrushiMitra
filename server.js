@@ -94,6 +94,7 @@ const bootstrap = async () => {
     });
 
     setupCronJobs();
+    setupHealthKeepAlive();
     setupGracefulShutdown();
   } catch (err) {
     logger.error('Bootstrap failed: ' + err.message);
@@ -168,6 +169,28 @@ const setupCronJobs = () => {
   });
 
   logger.info('Cron jobs scheduled');
+};
+
+// ─── 30s Health Keep-Alive Ping ──────────────────────────────────────────────
+const setupHealthKeepAlive = () => {
+  if (NODE_ENV === 'test') return;
+  const axios = require('axios');
+  const baseUrl =
+    process.env.SELF_HEALTH_URL ||
+    (process.env.RENDER_EXTERNAL_URL
+      ? `${process.env.RENDER_EXTERNAL_URL.replace(/\/+$/, '')}/health`
+      : `http://127.0.0.1:${PORT}/health`);
+
+  const timer = setInterval(async () => {
+    try {
+      await axios.get(baseUrl, { timeout: 5000 });
+    } catch (err) {
+      logger.debug(`[HealthKeepAlive] Ping failed (${baseUrl}): ${err.message}`);
+    }
+  }, 30_000);
+
+  if (typeof timer.unref === 'function') timer.unref();
+  logger.info(`[HealthKeepAlive] Scheduled every 30s -> ${baseUrl}`);
 };
 
 // ─── Graceful Shutdown ────────────────────────────────────────────────────────
