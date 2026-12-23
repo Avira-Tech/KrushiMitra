@@ -4,17 +4,16 @@ const Crop = require('../models/Crop');
 const Offer = require('../models/Offer');
 const Contract = require('../models/Contract');
 const Payment = require('../models/Payment');
-const { redis, cache } = require('../config/redis');
+const { redis, cache, REDIS_URL, isRedisEnabled } = require('../config/redis');
 const logger = require('../utils/logger');
 const { Queue, Worker } = require('bullmq');
 
-const connection = {
-  host: process.env.REDIS_HOST || 'localhost',
-  port: Number(process.env.REDIS_PORT) || 6379,
-};
+const connection = { url: REDIS_URL };
 
 // Queue for handling payment timeouts and automatic inventory release
-const stockReleaseQueue = new Queue('stock-release-queue', { connection });
+const stockReleaseQueue = isRedisEnabled
+  ? new Queue('stock-release-queue', { connection })
+  : { add: async () => null };
 
 /**
  * 1. High-Performance Crop Fetch (Cache-Aside Pattern)
@@ -226,41 +225,45 @@ async function confirmBookingAndPayment({ offerId, paymentId, gateway, razorpayS
 /**
  * 4. Background Stock Release Worker (Reverts Stock on Payment Expiry)
  */
-const stockReleaseWorker = new Worker(
-  'stock-release-queue',
-  async (job) => {
-    const { offerId, cropId, quantity } = job.data;
-    logger.info(`⏰ Checking stock release SLA for offer: ${offerId}`);
+const stockReleaseWorker = isRedisEnabled
+  ? new Worker(
+      'stock-release-queue',
+      async (job) => {
+        const { offerId, cropId, quantity } = job.data;
+        logger.info(`⏰ Checking stock release SLA for offer: ${offerId}`);
 
-    const offer = await Offer.findById(offerId);
-    if (!offer || offer.status === 'contracted' || offer.status === 'cancelled') {
-      return; // Already paid or finalized, no action required
-    }
+        const offer = await Offer.findById(offerId);
+        if (!offer || offer.status === 'contracted' || offer.status === 'cancelled') {
+          return; // Already paid or finalized, no action required
+        }
 
-    // Mark offer as expired
-    offer.status = 'expired';
-    await offer.save();
+        // Mark offer as expired
+        offer.status = 'expired';
+        await offer.save();
 
-    // Revert reserved stock back to availableQuantity
-    await Crop.updateOne(
-      { _id: cropId },
-      {
-        $inc: {
-          availableQuantity: +quantity,
-          reservedQuantity: -quantity,
-        },
-      }
-    );
+        // Revert reserved stock back to availableQuantity
+        await Crop.updateOne(
+          { _id: cropId },
+          {
+            $inc: {
+              availableQuantity: +quantity,
+              reservedQuantity: -quantity,
+            },
+          }
+        );
 
-    await cache.del(`crop:detail:${cropId}`);
-    logger.info(`🔄 Stock Released back to Crop ${cropId}: +${quantity}kg`);
-  },
-  { connection }
-);
+        await cache.del(`crop:detail:${cropId}`);
+        logger.info(`🔄 Stock Released back to Crop ${cropId}: +${quantity}kg`);
+      },
+      { connection }
+    )
+  : null;
 
-stockReleaseWorker.on('failed', (job, err) => {
-  logger.error(`Worker failed for job ${job?.id}: ${err.message}`);
-});
+if (stockReleaseWorker) {
+  stockReleaseWorker.on('failed', (job, err) => {
+    logger.error(`Worker failed for job ${job?.id}: ${err.message}`);
+  });
+}
 
 module.exports = {
   getCropWithCache,

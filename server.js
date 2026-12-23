@@ -61,10 +61,13 @@ const io = new Server(server, {
   },
 });
 
-// Horizontal Scaling: Sync socket events across multiple server nodes using Redis
-const pubClient = redis;
-const subClient = pubClient.duplicate();
-io.adapter(createAdapter(pubClient, subClient));
+// Horizontal Scaling: Sync socket events across multiple server nodes using Redis when configured
+const { isRedisEnabled: useRedisAdapter } = require('./src/config/redis');
+if (useRedisAdapter) {
+  const pubClient = redis;
+  const subClient = pubClient.duplicate();
+  io.adapter(createAdapter(pubClient, subClient));
+}
 
 socketService.init(io);
 

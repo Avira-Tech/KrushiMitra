@@ -1,6 +1,6 @@
 const rateLimit = require('express-rate-limit');
 const { RedisStore } = require('rate-limit-redis');
-const { redis } = require('../config/redis');
+const { redis, isRedisEnabled } = require('../config/redis');
 const logger = require('../utils/logger');
 
 const createLimiter = ({ windowMs, max, message, prefix }) => {
@@ -13,11 +13,15 @@ const createLimiter = ({ windowMs, max, message, prefix }) => {
     message: { success: false, message },
     standardHeaders: true,
     legacyHeaders: false,
-    store: new RedisStore({
-      // @ts-expect-error - ioredis type mismatch in rate-limit-redis
-      sendCommand: (...args) => redis.call(...args),
-      prefix: `rl:${prefix}:`,
-    }),
+    ...(isRedisEnabled
+      ? {
+          store: new RedisStore({
+            // @ts-expect-error - ioredis type mismatch in rate-limit-redis
+            sendCommand: (...args) => redis.call(...args),
+            prefix: `rl:${prefix}:`,
+          }),
+        }
+      : {}),
     handler: (req, res, next, options) => {
       logger.warn(`Rate limit exceeded: ${req.ip} - ${req.path} (${prefix})`);
       res.status(429).json(options.message);
