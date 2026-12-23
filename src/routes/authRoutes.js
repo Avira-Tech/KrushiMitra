@@ -112,16 +112,15 @@ router.post('/verify-aadhaar/initiate', initiateAadhaarVerification);
 router.post('/verify-aadhaar/complete', completeAadhaarVerification);
 router.post('/verify-gst', verifyGST);
 
-// Protected routes
-router.use(protect);
-router.post('/logout', logout);
-router.get('/profile', getProfile);
-router.put('/profile', uploadSingle('avatar'), validate(updateProfileSchema), updateProfile);
+// Protected routes (attach protect per-route so unmatched /auth/* paths return 404, not 401)
+router.post('/logout', protect, logout);
+router.get('/profile', protect, getProfile);
+router.put('/profile', protect, uploadSingle('avatar'), validate(updateProfileSchema), updateProfile);
 
 // Bank details
-router.get('/bank-details', getBankDetails);
-router.put('/bank-details', updateBankDetails);
-router.post('/bank-details/request-change', requestBankDetailsChange);
+router.get('/bank-details', protect, getBankDetails);
+router.put('/bank-details', protect, updateBankDetails);
+router.post('/bank-details/request-change', protect, requestBankDetailsChange);
 /**
  * @swagger
  * /auth/verify-pin:
@@ -153,7 +152,7 @@ router.post('/bank-details/request-change', requestBankDetailsChange);
 router.post('/verify-pin', protect, verifyPin);
 
 // Other Verification
-router.post('/verify-aadhaar', verifyAadhaar);
-router.post('/verify-bank', verifyBankDetails);
+router.post('/verify-aadhaar', protect, verifyAadhaar);
+router.post('/verify-bank', protect, verifyBankDetails);
 
 module.exports = router;
