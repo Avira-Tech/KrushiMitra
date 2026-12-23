@@ -8,6 +8,9 @@ import {
   Alert,
   Platform,
   ActivityIndicator,
+  ScrollView,
+  KeyboardAvoidingView,
+  StatusBar,
 } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -189,11 +192,13 @@ export default function LoginScreen({ navigation }: any) {
     { key: 'logistics', label: 'Partner', icon: '🚛', color: '#F57C00', desc: 'Transport crops' },
   ];
 
+  const topInset = Math.max(insets.top, Platform.OS === 'android' ? StatusBar.currentHeight || 24 : 0);
+
   return (
-    <ScreenWrapper backgroundColor={Colors.background} headerTransparent>
+    <ScreenWrapper backgroundColor={Colors.background} headerTransparent scrollable={false}>
       <LinearGradient
         colors={[Colors.primaryDark, Colors.primary, '#2E7D32']}
-        style={[styles.header, { paddingTop: insets.top + 20 }]}
+        style={[styles.header, { paddingTop: topInset + 12 }]}
       >
         <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backBtn}>
           <Ionicons name="arrow-back" size={24} color={Colors.white} />
@@ -202,7 +207,16 @@ export default function LoginScreen({ navigation }: any) {
         <Text style={styles.headerSubtitle}>Sign in to your KrushiMitra account</Text>
       </LinearGradient>
 
-      <View style={styles.contentBody}>
+      <KeyboardAvoidingView
+        style={{ flex: 1 }}
+        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+      >
+        <ScrollView
+          contentContainerStyle={[styles.scrollContent, { paddingBottom: Math.max(insets.bottom, 24) + 24 }]}
+          keyboardShouldPersistTaps="handled"
+          showsVerticalScrollIndicator={false}
+        >
+          <View style={styles.contentBody}>
         {/* Role Selection Grid */}
         <View style={styles.section}>
           <Text style={styles.sectionTitle}>I am logging in as...</Text>
@@ -455,7 +469,9 @@ export default function LoginScreen({ navigation }: any) {
         >
           <Text style={styles.registerText}>Create a New Account</Text>
         </TouchableOpacity>
-      </View>
+          </View>
+        </ScrollView>
+      </KeyboardAvoidingView>
     </ScreenWrapper>
   );
 }
@@ -463,9 +479,9 @@ export default function LoginScreen({ navigation }: any) {
 const styles = StyleSheet.create({
   header: {
     paddingHorizontal: rp(20),
-    paddingBottom: rp(40),
-    borderBottomLeftRadius: rs(32),
-    borderBottomRightRadius: rs(32),
+    paddingBottom: rp(24),
+    borderBottomLeftRadius: rs(28),
+    borderBottomRightRadius: rs(28),
     ...Shadows.md,
   },
   backBtn: {
@@ -475,7 +491,7 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(255,255,255,0.2)',
     justifyContent: 'center',
     alignItems: 'center',
-    marginBottom: rp(20),
+    marginBottom: rp(12),
   },
   headerTitle: { fontSize: rf(26), fontWeight: '900', color: Colors.white },
   headerSubtitle: {
