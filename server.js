@@ -84,6 +84,15 @@ const bootstrap = async () => {
     startDeliveryWorker();
     logger.info('Delivery Worker initialized');
 
+    if (NODE_ENV !== 'test') {
+      const { startWebhookInboxWorker } = require('./src/controllers/webhookInboxController');
+      const { startReconciliationWorker } = require('./src/workers/reconciliationWorker');
+      const stripeClient = require('./src/config/stripe');
+      startWebhookInboxWorker();
+      startReconciliationWorker({ stripeClient });
+      logger.info('Webhook Inbox & Reconciliation Workers initialized');
+    }
+
     server.listen(PORT, '0.0.0.0', () => {
       logger.info('─'.repeat(60));
       logger.info(`🌾  KrushiMitra API — ${NODE_ENV.toUpperCase()}`);

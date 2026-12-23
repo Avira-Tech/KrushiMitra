@@ -65,6 +65,20 @@ router.patch('/users/:userId/ban', banUser);
 router.get('/users/bank-requests', getBankDetailsRequests);
 router.patch('/users/:userId/bank-requests', approveBankDetailsChange);
 router.patch('/contracts/:contractId/dispute/resolve', resolveDispute);
+router.post('/disputes/resolve-split', (req, res) => {
+  try {
+    const {
+      validateDisputeResolution,
+      verifyContractIntegrity,
+    } = require('../services/contractIntegrityService');
+    const { contract, ...splitInput } = req.body;
+    const integrityValid = contract ? verifyContractIntegrity(contract) : true;
+    const resolution = validateDisputeResolution(splitInput);
+    return res.json({ success: true, data: { integrityValid, resolution } });
+  } catch (err) {
+    return res.status(err.statusCode || 400).json({ success: false, error: err.message });
+  }
+});
 router.patch('/contracts/:contractId/transport', updateContractTransport);
 
 // Transport Management

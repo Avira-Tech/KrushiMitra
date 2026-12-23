@@ -92,12 +92,21 @@ const updateLoginPreferenceSchema = Joi.object({
   password: Joi.string().min(8).max(128).optional(),
 });
 
+const resetPasswordSchema = Joi.object({
+  phone: Joi.string()
+    .pattern(/^[6-9]\d{9}$/)
+    .required(),
+  otp: Joi.string().length(6).pattern(/^\d+$/).required(),
+  newPassword: Joi.string().min(8).max(128).required(),
+});
+
 module.exports = {
   sendOtpSchema,
   verifyOtpSchema,
   registerSchema,
   loginWithPasswordSchema,
   updateLoginPreferenceSchema,
+  resetPasswordSchema,
   googleAuthSchema,
   refreshTokenSchema,
   updateProfileSchema,

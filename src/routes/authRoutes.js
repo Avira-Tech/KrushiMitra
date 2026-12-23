@@ -9,6 +9,7 @@ const {
   registerSchema,
   loginWithPasswordSchema,
   updateLoginPreferenceSchema,
+  resetPasswordSchema,
   googleAuthSchema,
   refreshTokenSchema,
   updateProfileSchema,
@@ -22,6 +23,7 @@ const {
   register,
   loginWithPassword,
   updateLoginPreference,
+  resetPassword,
   googleAuth,
   refreshToken,
   logout,
@@ -103,6 +105,7 @@ router.post('/send-email-otp', otpLimiter, sendEmailOtp);
 router.post('/verify-email-otp', authLimiter, verifyEmailOtp);
 router.post('/register', authLimiter, validate(registerSchema), register);
 router.post('/login-password', authLimiter, validate(loginWithPasswordSchema), loginWithPassword);
+router.post('/reset-password', authLimiter, validate(resetPasswordSchema), resetPassword);
 router.patch('/login-preference', protect, validate(updateLoginPreferenceSchema), updateLoginPreference);
 router.post('/google', authLimiter, validate(googleAuthSchema), googleAuth);
 router.post('/refresh-token', validate(refreshTokenSchema), refreshToken);

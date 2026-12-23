@@ -34,6 +34,16 @@ router.post('/jobs/accept', restrictTo('logistics'), acceptJob);
 // Handover Verification
 router.post('/verify-pickup', restrictTo('logistics'), verifyPickup);
 router.post('/verify-delivery', restrictTo('logistics'), verifyDelivery);
+router.post('/verify-delivery-proof', restrictTo('logistics'), (req, res, next) => {
+  try {
+    const { verifyDeliveryCompletionProof } = require('../services/deliveryProofService');
+    const proof = verifyDeliveryCompletionProof(req.body);
+    req.verifiedProof = proof;
+    return verifyDelivery(req, res, next);
+  } catch (err) {
+    return res.status(err.statusCode || 400).json({ success: false, error: err.message });
+  }
+});
 router.post('/resend-otp', restrictTo('logistics'), resendOtp);
 
 module.exports = router;

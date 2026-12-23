@@ -1140,6 +1140,30 @@ const loginWithPassword = async (req, res) => {
   });
 };
 
+// ─── RESET PASSWORD VIA PHONE OTP ───────────────────────────────────────────────────────
+const resetPassword = async (req, res) => {
+  const { phone, otp, newPassword } = req.body;
+  const result = await verifyOtpHelper(phone, otp);
+  if (!result.success) {
+    return res.status(result.status).json({ success: false, error: result.error });
+  }
+
+  const user = result.user;
+  const hashedPassword = await bcrypt.hash(newPassword, 12);
+
+  await User.findByIdAndUpdate(user._id, {
+    $set: { password: hashedPassword, 'otp.attempts': 0, 'otp.wrongAttempts': 0 },
+    $unset: { 'otp.code': 1, 'otp.expiresAt': 1, 'otp.lockedUntil': 1 },
+  });
+
+  await Promise.allSettled([
+    redis.del(`lockout:pwd:${user._id}`),
+    redis.del(`attempts:pwd:${user._id}`),
+  ]);
+
+  return sendSuccess(res, { message: 'Password reset successful. You can now sign in.' });
+};
+
 // ─── UPDATE PREFERRED LOGIN METHOD ────────────────────────────────────────────────────────
 const updateLoginPreference = async (req, res) => {
   const { preferredLoginMethod, password } = req.body;
@@ -1174,6 +1198,7 @@ module.exports = {
   register,
   loginWithPassword,
   updateLoginPreference,
+  resetPassword,
   googleAuth,
   refreshToken,
   logout,
