@@ -23,7 +23,13 @@ const registerSchema = Joi.object({
   phone: Joi.string()
     .pattern(/^[6-9]\d{9}$/)
     .required(),
-  email: Joi.string().email().optional().allow(null, ''),
+  email: Joi.string().email().required(),
+  password: Joi.string().min(8).max(128).when('preferredLoginMethod', {
+    is: 'password',
+    then: Joi.required(),
+    otherwise: Joi.optional().allow(null, ''),
+  }),
+  preferredLoginMethod: Joi.string().valid('otp', 'password').default('otp'),
   role: Joi.string().valid('farmer', 'buyer', 'admin', 'logistics').required(),
   otp: Joi.string().length(6).optional(),
   fcmToken: Joi.string().optional().allow(null),
@@ -75,10 +81,23 @@ const updateProfileSchema = Joi.object({
   address: Joi.string().optional(),
 }).unknown(true);
 
+const loginWithPasswordSchema = Joi.object({
+  identifier: Joi.string().trim().min(3).max(100).required(),
+  password: Joi.string().min(8).max(128).required(),
+  fcmToken: Joi.string().optional().allow(null, ''),
+});
+
+const updateLoginPreferenceSchema = Joi.object({
+  preferredLoginMethod: Joi.string().valid('otp', 'password').required(),
+  password: Joi.string().min(8).max(128).optional(),
+});
+
 module.exports = {
   sendOtpSchema,
   verifyOtpSchema,
   registerSchema,
+  loginWithPasswordSchema,
+  updateLoginPreferenceSchema,
   googleAuthSchema,
   refreshTokenSchema,
   updateProfileSchema,

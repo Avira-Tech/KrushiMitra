@@ -1,4 +1,5 @@
 const User = require('../models/User');
+const bcrypt = require('bcrypt');
 const { generateTokenPair, verifyRefreshToken } = require('../utils/jwt');
 const { redis, cache } = require('../config/redis');
 const { sendOTP } = require('../config/sms');
@@ -167,6 +168,7 @@ const checkUser = async (req, res) => {
       exists: !!(user && user.name), // Registered if name exists
       role: user?.role || null,
       phone: normalizedPhone,
+      preferredLoginMethod: user?.preferredLoginMethod || 'otp',
     },
   });
 };
@@ -204,6 +206,13 @@ const sendOtp = async (req, res) => {
   let user = await User.findOne(buildPhoneQuery(normalizedPhone)).select('+otp +securityStatus');
   
   if (await handleMaintenance(user, res)) return;
+
+  if (user?.name && user.preferredLoginMethod === 'password') {
+    return sendForbidden(
+      res,
+      'This account is configured for Password login only. Please sign in using your password.',
+    );
+  }
 
   const isNewUser = !user;
   // 1. Check Security Block (e.g. 12hr block from PIN failures)
@@ -420,6 +429,13 @@ const verifyOtp = async (req, res) => {
 
   const user = result.user;
 
+  if (user.name && user.preferredLoginMethod === 'password') {
+    return sendForbidden(
+      res,
+      'This account is configured for Password login only. Please sign in using your password.',
+    );
+  }
+
   if (await handleMaintenance(user, res)) return;
 
   // Success: Clear OTP data and reset wrong attempts
@@ -463,6 +479,8 @@ const register = async (req, res) => {
     name,
     phone,
     email,
+    password,
+    preferredLoginMethod = 'otp',
     role,
     farmerId,
     aadhaarNumber,
@@ -494,6 +512,20 @@ const register = async (req, res) => {
     } else {
       tempUser = result.user;
     }
+  }
+
+  // Enforce one-time Email OTP verification alongside Phone OTP verification
+  if (!email || !tempUser.isEmailVerified) {
+    return sendError(res, {
+      message: 'Both Phone and Email OTP verification are required during registration',
+      statusCode: 401,
+    });
+  }
+
+  if (preferredLoginMethod === 'password' && (!password || password.length < 8)) {
+    return sendValidationError(res, [
+      { field: 'password', message: 'Password (min 8 characters) is required for Password login mode' },
+    ]);
   }
 
   // Check if already registered with name
@@ -538,10 +570,15 @@ const register = async (req, res) => {
     name,
     email: email?.toLowerCase(),
     role,
+    preferredLoginMethod: preferredLoginMethod === 'password' ? 'password' : 'otp',
     language: language || 'en',
     $unset: { 'otp.code': 1, 'otp.expiresAt': 1 },
     $set: { 'otp.attempts': 0 },
   };
+
+  if (password) {
+    updateData.password = await bcrypt.hash(password, 12);
+  }
 
   if (role === 'farmer') {
     updateData.farmerId = farmerId || generateFarmerId(name, normalizedPhone);
@@ -1050,6 +1087,97 @@ const verifyBankDetails = async (req, res) => {
   }
 };
 
+// ─── LOGIN WITH PASSWORD (for accounts configured with preferredLoginMethod === 'password') ───
+const loginWithPassword = async (req, res) => {
+  const { identifier, password, fcmToken } = req.body;
+  const trimmed = String(identifier || '').trim();
+  const isEmail = trimmed.includes('@');
+
+  const query = isEmail
+    ? { email: trimmed.toLowerCase() }
+    : buildPhoneQuery(sanitizePhone(trimmed));
+
+  const user = await User.findOne(query).select('+password +securityStatus');
+  if (!user || !user.name) {
+    return sendUnauthorized(res, 'Invalid credentials');
+  }
+
+  if (await handleMaintenance(user, res)) return;
+
+  if (user.preferredLoginMethod !== 'password') {
+    return sendForbidden(
+      res,
+      'This account is configured for OTP login only. Please sign in with OTP.',
+    );
+  }
+
+  if (!user.isPhoneVerified || !user.isEmailVerified) {
+    return sendForbidden(res, 'Please complete phone and email verification before signing in.');
+  }
+
+  const LOCKOUT_KEY = `lockout:pwd:${user._id}`;
+  const ATTEMPTS_KEY = `attempts:pwd:${user._id}`;
+  if (await redis.get(LOCKOUT_KEY)) {
+    return sendForbidden(res, 'Too many failed password attempts. Please try again in 15 minutes.');
+  }
+
+  const isMatch = user.password && (await bcrypt.compare(password, user.password));
+  if (!isMatch) {
+    const attempts = await redis.incr(ATTEMPTS_KEY);
+    if (attempts === 1) await redis.expire(ATTEMPTS_KEY, 900);
+    if (attempts >= 5) {
+      await redis.set(LOCKOUT_KEY, '1', 'EX', 900);
+      await redis.del(ATTEMPTS_KEY);
+    }
+    return sendUnauthorized(res, 'Invalid credentials');
+  }
+
+  await redis.del(ATTEMPTS_KEY);
+
+  const update = { $set: { lastLoginAt: new Date() } };
+  if (fcmToken) update.$addToSet = { fcmTokens: fcmToken };
+  await User.findByIdAndUpdate(user._id, update);
+
+  const { accessToken, refreshToken, expiresIn, csrfToken } = generateTokenPair(user);
+  await User.findByIdAndUpdate(user._id, { refreshToken: hashString(refreshToken) });
+
+  return sendSuccess(res, {
+    message: 'Login successful',
+    data: {
+      user: user.toSafeObject(),
+      accessToken,
+      refreshToken,
+      csrfToken,
+      expiresIn,
+      isNewUser: false,
+    },
+  });
+};
+
+// ─── UPDATE PREFERRED LOGIN METHOD ────────────────────────────────────────────────────────
+const updateLoginPreference = async (req, res) => {
+  const { preferredLoginMethod, password } = req.body;
+  const user = await User.findById(req.user._id).select('+password');
+  if (!user) return sendUnauthorized(res, 'User not found');
+
+  const update = { preferredLoginMethod };
+  if (preferredLoginMethod === 'password') {
+    if (password) {
+      update.password = await bcrypt.hash(password, 12);
+    } else if (!user.password) {
+      return sendValidationError(res, [
+        { field: 'password', message: 'Set a password before enabling Password login mode' },
+      ]);
+    }
+  }
+
+  const updated = await User.findByIdAndUpdate(user._id, update, { new: true });
+  return sendSuccess(res, {
+    message: `Login method updated to ${preferredLoginMethod.toUpperCase()}`,
+    data: { preferredLoginMethod: updated.preferredLoginMethod },
+  });
+};
+
 module.exports = {
   checkUser,
   checkAvailability,
@@ -1058,6 +1186,8 @@ module.exports = {
   verifyOtp,
   verifyEmailOtp,
   register,
+  loginWithPassword,
+  updateLoginPreference,
   googleAuth,
   refreshToken,
   logout,

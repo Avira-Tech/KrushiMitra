@@ -34,6 +34,14 @@ const validateEnv = () => {
     }
   });
 
+  if (process.env.NODE_ENV === 'production') {
+    const jwtSecret = String(process.env.JWT_SECRET || '');
+    if (jwtSecret.length < 32) {
+      logger.error('FATAL: JWT_SECRET must be at least 32 characters in production.');
+      process.exit(1);
+    }
+  }
+
   if (missing.length > 0) {
     logger.error('FATAL: Missing required environment variables:');
     missing.forEach((m) => logger.error(` - ${m}`));
