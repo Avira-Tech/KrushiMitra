@@ -207,13 +207,6 @@ const sendOtp = async (req, res) => {
   
   if (await handleMaintenance(user, res)) return;
 
-  if (user?.name && user.preferredLoginMethod === 'password') {
-    return sendForbidden(
-      res,
-      'This account is configured for Password login only. Please sign in using your password.',
-    );
-  }
-
   const isNewUser = !user;
   // 1. Check Security Block (e.g. 12hr block from PIN failures)
   if (user?.securityStatus?.blockedUntil && user.securityStatus.blockedUntil > new Date()) {
@@ -428,13 +421,6 @@ const verifyOtp = async (req, res) => {
   }
 
   const user = result.user;
-
-  if (user.name && user.preferredLoginMethod === 'password') {
-    return sendForbidden(
-      res,
-      'This account is configured for Password login only. Please sign in using your password.',
-    );
-  }
 
   if (await handleMaintenance(user, res)) return;
 
@@ -1104,10 +1090,10 @@ const loginWithPassword = async (req, res) => {
 
   if (await handleMaintenance(user, res)) return;
 
-  if (user.preferredLoginMethod !== 'password') {
-    return sendForbidden(
+  if (!user.password) {
+    return sendUnauthorized(
       res,
-      'This account is configured for OTP login only. Please sign in with OTP.',
+      'No password set for this account. Please sign in with OTP.',
     );
   }
 
